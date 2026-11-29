@@ -1,5 +1,6 @@
-// dev-han portfolio — Deep Sea
+// dev-han portfolio — Deep Sea (refined)
 // 화면 전체가 심해: 아귀 · 랜턴피시 · 손도끼고기 · 독사고기 · 흑룡어 · 해파리 · 빗해파리 · 심해새우 · 고래
+// 만화풍 대신 실루엣 + 생물발광 위주로 그리고, 스크롤할수록 깊어지며 어두워짐(우측 수심계)
 // F 키 / 먹이 버튼으로 먹이 주기, 빈 곳 클릭 시 물고기가 놀라 흩어짐
 // 메뉴, 등장 효과, 프로젝트 필터, 라이브 데모 모달
 (function () {
@@ -7,6 +8,7 @@
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var TAU = Math.PI * 2;
+  var depthP = 0;   // 스크롤 진행도(0~1) — 깊이 내려갈수록 배경이 어두워짐
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var pick = function (a) { return a[(Math.random() * a.length) | 0]; };
@@ -24,7 +26,7 @@
   // 심해 어종: 어두운 몸 + 발광기(glow)
   var SPECIES = {
     lantern: { len: [14, 20], h: .3, tail: .3, tailH: .24, fork: 1, body: ["#0c1520", "#26364a"], belly: "#34465a", pattern: "none", fin: "rgba(110,150,190,.25)", glow: "90,232,255", photo: 7, speed: [40, 60] },
-    hatchet: { len: [20, 28], h: .95, tail: .22, tailH: .3, body: ["#4a5866", "#a9b8c6"], belly: "#d3dee8", pattern: "lateral", fin: "rgba(170,195,220,.3)", glow: "120,210,255", photo: 6, bigEye: 1, speed: [16, 26] },
+    hatchet: { len: [20, 28], h: .95, tail: .22, tailH: .3, body: ["#26313b", "#5f6e7b"], belly: "#7f8e9b", pattern: "lateral", fin: "rgba(170,195,220,.3)", glow: "120,210,255", photo: 6, bigEye: 1, speed: [16, 26] },
     viper: { len: [50, 70], h: .2, tail: .2, tailH: .22, fork: 1, body: ["#070b12", "#18222f"], belly: "#232e3c", pattern: "none", fin: "rgba(80,110,140,.3)", glow: "88,200,255", photo: 10, fangs: 1, speed: [22, 34] },
     dragon: { len: [40, 56], h: .18, tail: .18, tailH: .2, body: ["#05070a", "#11161d"], belly: "#161c24", pattern: "none", fin: "rgba(70,90,110,.3)", glow: "255,90,140", photo: 8, barbel: 1, speed: [18, 28] },
     grenadier: { len: [80, 120], h: .3, tail: .3, tailH: .26, fork: 1, body: ["#141a22", "#323e4c"], belly: "#45515f", pattern: "lateral", fin: "rgba(70,90,110,.45)", speed: [24, 36] },
@@ -61,16 +63,16 @@
     var bg = g.createRadialGradient(-L * .05, -L * .12, L * .05, 0, 0, L * .5);
     bg.addColorStop(0, "#3a2c26"); bg.addColorStop(1, "#120d0b");
     g.fillStyle = bg; g.beginPath(); g.ellipse(0, 0, L * .44, L * .34, 0, 0, TAU); g.fill();
-    g.fillStyle = "rgba(255,255,255,.05)";
-    for (i = 0; i < 9; i++) { g.beginPath(); g.arc(Math.sin(f.seed + i * 3) * L * .3, Math.cos(f.seed * 2 + i) * L * .22, L * .025, 0, TAU); g.fill(); }
+    g.strokeStyle = "rgba(150,190,210,.08)"; g.lineWidth = Math.max(.5, L * .012);   // 등 쪽 림라이트
+    g.beginPath(); g.ellipse(0, 0, L * .44, L * .34, 0, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
     var open = .5 + .5 * Math.sin(t * .25);
     g.fillStyle = "#050303"; g.beginPath(); g.moveTo(L * .18, -L * .02); g.lineTo(L * .5, -L * .12); g.lineTo(L * .5, L * (.12 + open * .1)); g.lineTo(L * .14, L * .14); g.closePath(); g.fill();   // 입
     g.fillStyle = "#1c1513"; g.beginPath(); g.moveTo(L * .1, L * .12); g.quadraticCurveTo(L * .4, L * .3, L * .56, L * (.12 + open * .1)); g.quadraticCurveTo(L * .4, L * .2, L * .14, L * .06); g.fill();   // 아래턱
-    g.fillStyle = "rgba(235,232,220,.9)";   // 이빨
-    for (i = 0; i < 6; i++) { var tx = L * (.24 + i * .05); g.beginPath(); g.moveTo(tx, -L * .04 - i * L * .015); g.lineTo(tx + L * .012, L * .05); g.lineTo(tx + L * .025, -L * .04 - i * L * .015); g.fill(); }
-    for (i = 0; i < 5; i++) { var bx = L * (.26 + i * .055); g.beginPath(); g.moveTo(bx, L * (.13 + open * .08)); g.lineTo(bx + L * .012, L * .03); g.lineTo(bx + L * .025, L * (.13 + open * .08)); g.fill(); }
-    g.fillStyle = "#c9d6dc"; g.beginPath(); g.arc(L * .12, -L * .14, L * .035, 0, TAU); g.fill();
-    g.fillStyle = "#000"; g.beginPath(); g.arc(L * .125, -L * .14, L * .02, 0, TAU); g.fill();
+    g.fillStyle = "rgba(210,215,205,.42)";   // 이빨 (반투명)
+    for (i = 0; i < 6; i++) { var tx = L * (.24 + i * .05); g.beginPath(); g.moveTo(tx, -L * .04 - i * L * .015); g.lineTo(tx + L * .008, L * .04); g.lineTo(tx + L * .016, -L * .04 - i * L * .015); g.fill(); }
+    for (i = 0; i < 5; i++) { var bx = L * (.26 + i * .055); g.beginPath(); g.moveTo(bx, L * (.13 + open * .08)); g.lineTo(bx + L * .008, L * .04); g.lineTo(bx + L * .016, L * (.13 + open * .08)); g.fill(); }
+    g.fillStyle = "#06090b"; g.beginPath(); g.arc(L * .12, -L * .14, L * .028, 0, TAU); g.fill();   // 눈 + 반사광
+    g.fillStyle = "rgba(170,235,240,.75)"; g.beginPath(); g.arc(L * .112, -L * .148, Math.max(.6, L * .008), 0, TAU); g.fill();
     var lx = L * .52 + Math.sin(t * .6) * L * .04, ly = -L * .5 + Math.cos(t * .5) * L * .03;   // 미끼
     g.strokeStyle = "#2a201c"; g.lineWidth = Math.max(1, L * .025); g.beginPath(); g.moveTo(L * .02, -L * .3); g.quadraticCurveTo(L * .2, -L * .62, lx, ly); g.stroke();
     g.globalCompositeOperation = "lighter";
@@ -101,7 +103,7 @@
     }
     g.closePath(); g.fill();
     if (S.finEdge) { g.strokeStyle = S.finEdge; g.lineWidth = Math.max(.6, L * .022); g.stroke(); }
-    g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = Math.max(.4, L * .008);
+    g.strokeStyle = "rgba(200,225,240,.07)"; g.lineWidth = Math.max(.4, L * .008);
     for (i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(-tl * .1, i * th * .08); g.lineTo(-tl * .85, i * th * .32); g.stroke(); }
     g.restore();
     // 등/뒷지느러미
@@ -161,9 +163,11 @@
         g.fillStyle = "#fffbe8"; g.beginPath(); g.ellipse(-L * .33, 0, L * .03, H * .06, 0, 0, TAU); g.fill();
         break;
     }
-    softDot(g, L * .08, -H * .28, L * .32, "255,255,255", .16);   // 비늘 광택
+    softDot(g, L * .08, -H * .3, L * .3, "190,220,235", .06);   // 은은한 비늘 광택
     g.restore();
-    fishBody(g, L, H, S.snout); g.strokeStyle = "rgba(0,0,0,.22)"; g.lineWidth = Math.max(.4, L * .014); g.stroke();
+    // 외곽선 대신 등 쪽에만 가는 림라이트
+    g.save(); g.beginPath(); g.rect(-L, -H * 2, L * 2, H * 1.9); g.clip();
+    fishBody(g, L, H, S.snout); g.strokeStyle = "rgba(160,205,225,.16)"; g.lineWidth = Math.max(.4, L * .01); g.stroke(); g.restore();
     if (S.fangs) {   // 독사고기 송곳니
       g.strokeStyle = "rgba(220,230,240,.85)"; g.lineWidth = Math.max(.5, L * .012);
       g.beginPath(); g.moveTo(L * .44, -H * .1); g.lineTo(L * .47, H * .9); g.moveTo(L * .38, H * .15); g.lineTo(L * .42, -H * .8); g.stroke();
@@ -189,19 +193,17 @@
     g.save(); g.translate(L * .12, H * .1); g.rotate(.5 + Math.sin(f.phase * 1.4) * .4);
     g.fillStyle = S.fin; g.globalAlpha = .8; g.beginPath(); g.ellipse(-L * .07, 0, L * .1, L * .035, 0, 0, TAU); g.fill();
     g.restore(); g.globalAlpha = 1;
-    // 아가미 · 눈 · 입
-    g.strokeStyle = "rgba(0,0,0,.2)"; g.lineWidth = Math.max(.4, L * .012);
-    g.beginPath(); g.arc(L * .14, 0, H * .3, -.9, .9); g.stroke();
-    var ex = L * (S.snout ? .3 : .33), ey = -H * (S.h > .7 ? .16 : .1), er = Math.max(1, L * (S.bigEye ? .1 : .055));
-    g.fillStyle = "#f4efd9"; g.beginPath(); g.arc(ex, ey, er, 0, TAU); g.fill();
-    g.fillStyle = "#0b0b0b"; g.beginPath(); g.arc(ex + er * .12, ey, er * .64, 0, TAU); g.fill();
-    g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.arc(ex - er * .15, ey - er * .25, er * .22, 0, TAU); g.fill();
+    // 눈: 흰자 없이 어두운 눈과 심해어 특유의 반사광(eyeshine)
+    var ex = L * (S.snout ? .3 : .33), ey = -H * (S.h > .7 ? .16 : .1), er = Math.max(.9, L * (S.bigEye ? .085 : .045));
+    if (S.bigEye) { g.strokeStyle = "rgba(170,195,210,.35)"; g.lineWidth = Math.max(.4, er * .22); g.beginPath(); g.arc(ex, ey, er, 0, TAU); g.stroke(); }
+    g.fillStyle = "#04070a"; g.beginPath(); g.arc(ex, ey, er * .85, 0, TAU); g.fill();
+    g.fillStyle = "rgba(170,235,240,.7)"; g.beginPath(); g.arc(ex - er * .2, ey - er * .22, Math.max(.45, er * .22), 0, TAU); g.fill();
     if (f.gulp > 0) { g.fillStyle = "#2a0d08"; g.beginPath(); g.arc(L * (S.snout ? .58 : .48), H * .04, Math.max(.8, L * .035), 0, TAU); g.fill(); }
     g.restore();
   };
 
   /* ---------------- 해파리 ---------------- */
-  var JELLY_COLORS = ["90,180,255", "120,235,255", "170,130,255", "255,90,150", "80,255,200"];
+  var JELLY_COLORS = ["110,180,240", "130,225,235", "150,140,240", "110,220,205"];
   var makeJelly = function (z, x, y, comb) {
     return { kind: "jelly", comb: !!comb, z: z, scale: [.55, 1, 1.3][z], x: x, y: y, r: comb ? rnd(10, 18) : rnd(14, 34), c: pick(JELLY_COLORS), ph: rnd(0, TAU), vx: rnd(-5, 5), tent: 10 + ((Math.random() * 6) | 0) };
   };
@@ -217,7 +219,7 @@
       var ang = -Math.PI / 2 + (k - 3.5) * .38;
       for (s = 0; s < 9; s++) {
         var u = s / 8 - .5, px = Math.sin(ang + Math.PI / 2) * R * .66 * Math.cos(u * Math.PI) * (k < 4 ? -1 : 1) * (Math.abs(k - 3.5) / 3.5), py = u * R * 2;
-        g.fillStyle = "hsla(" + ((t * 120 + s * 40 + k * 30) % 360) + ",100%,65%,.75)";
+        g.fillStyle = "hsla(" + ((t * 120 + s * 40 + k * 30) % 360) + ",80%,68%,.42)";
         g.fillRect(px - 1.2, py, 2.4, 1.4);
       }
     }
@@ -253,9 +255,9 @@
 
   /* ---------------- 새우 ---------------- */
   var SHRIMP = {
-    crimson: { body: "rgba(178,24,30,.95)", seg: "rgba(90,8,10,.7)", leg: "rgba(190,40,44,.9)" },
-    deepred: { body: "rgba(140,18,40,.9)", seg: "rgba(255,120,150,.6)", leg: "rgba(160,30,50,.85)", stripe: 1 },
-    ghost: { body: "rgba(190,220,240,.22)", seg: "rgba(90,232,255,.9)", leg: "rgba(190,220,240,.35)", dots: 1 }
+    crimson: { body: "rgba(112,22,28,.85)", seg: "rgba(50,6,8,.7)", leg: "rgba(120,30,34,.7)" },
+    deepred: { body: "rgba(92,16,30,.85)", seg: "rgba(190,110,130,.35)", leg: "rgba(100,24,38,.7)", stripe: 1 },
+    ghost: { body: "rgba(190,220,240,.16)", seg: "rgba(120,225,235,.7)", leg: "rgba(190,220,240,.25)", dots: 1 }
   };
   var makeShrimp = function (x, y) {
     return { kind: "shrimp", x: x, y: y, gy: 0, vyh: 0, len: rnd(16, 26), face: pick([-1, 1]), vx: 0, state: "idle", timer: rnd(1, 4), ph: rnd(0, TAU), col: SHRIMP[pick(["crimson", "crimson", "deepred", "ghost"])], gulp: 0 };
@@ -284,17 +286,17 @@
       g.strokeStyle = C.seg; g.lineWidth = Math.max(.4, L * .02); g.beginPath(); g.ellipse(cx, cy, rr * .75, rr, -.2 - k * .08, -1.2, 1.2); g.stroke();
     }
     g.fillStyle = C.body; g.beginPath(); g.ellipse(L * .18, -L * .01, L * .24, L * .12, -.08, 0, TAU); g.fill();   // 머리가슴
-    if (C.stripe) { g.fillStyle = C.seg; g.fillRect(-L * .45, -L * .1, L * .85, L * .04); g.fillStyle = "rgba(255,255,255,.9)"; g.fillRect(-L * .45, -L * .06, L * .85, L * .02); }
+    if (C.stripe) { g.fillStyle = C.seg; g.fillRect(-L * .45, -L * .1, L * .85, L * .03); }
     if (C.dots) { g.fillStyle = C.seg; for (k = 0; k < 4; k++) { g.beginPath(); g.arc(-L * .3 + k * L * .18, L * .02, L * .025, 0, TAU); g.fill(); } }
     g.strokeStyle = C.seg; g.lineWidth = Math.max(.5, L * .025); g.beginPath(); g.moveTo(L * .36, -L * .05); g.lineTo(L * .56, -L * .11); g.stroke();   // 이마뿔
-    g.fillStyle = "#111"; g.beginPath(); g.arc(L * .34, -L * .07, Math.max(.8, L * .035), 0, TAU); g.fill();
+    g.fillStyle = "#07090b"; g.beginPath(); g.arc(L * .34, -L * .07, Math.max(.7, L * .028), 0, TAU); g.fill();
     g.restore();
   };
 
   /* ---------------- 고래(먼 배경 실루엣) ---------------- */
   var drawWhale = function (g, m, t) {
     var S = m.span, f = Math.sin(t * .8 + m.ph) * S * .05;
-    g.save(); g.translate(m.x, m.y); g.scale(m.dir, 1); g.fillStyle = "rgba(12,30,46,.8)";
+    g.save(); g.translate(m.x, m.y); g.scale(m.dir, 1); g.fillStyle = "rgba(10,26,40,.55)";
     g.beginPath(); g.moveTo(S * .5, -S * .02);
     g.bezierCurveTo(S * .5, -S * .12, S * .2, -S * .13, -S * .1, -S * .08);
     g.bezierCurveTo(-S * .3, -S * .05, -S * .4, -S * .02, -S * .44, f * .3);
@@ -323,6 +325,14 @@
       gr.addColorStop(0, "#06192a"); gr.addColorStop(.35, "#030f1b"); gr.addColorStop(1, "#01050a");
       b.fillStyle = gr; b.fillRect(0, 0, W, H);
       softDot(b, W * .5, -H * .2, H * .8, "40,90,130", .18);   // 아주 먼 위쪽의 희미한 빛
+      b.save(); b.globalCompositeOperation = "lighter";   // 수면에서 내려오는 희미한 빛줄기
+      for (var r = 0; r < 5; r++) {
+        var rx = W * (.18 + r * .16) + rnd(-40, 40), rw = rnd(50, 130), lean = rnd(.12, .3) * H;
+        var rg2 = b.createLinearGradient(0, 0, 0, H * .75);
+        rg2.addColorStop(0, "rgba(90,150,185," + rnd(.035, .06).toFixed(3) + ")"); rg2.addColorStop(1, "rgba(90,150,185,0)");
+        b.fillStyle = rg2; b.beginPath(); b.moveTo(rx, 0); b.lineTo(rx + rw, 0); b.lineTo(rx + rw * 1.9 + lean, H * .75); b.lineTo(rx + lean, H * .75); b.closePath(); b.fill();
+      }
+      b.restore();
       var vg = b.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .25, W / 2, H * .5, Math.max(W, H) * .75);
       vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.6)");
       b.fillStyle = vg; b.fillRect(0, 0, W, H);
@@ -365,8 +375,8 @@
         for (q = 0; q < 14; q++) {   // 관벌레
           var tx = vx + rnd(-vw * 2.4, vw * 2.4); if (Math.abs(tx - vx) < vw) continue;
           var ty = dune(tx) + 14, th = rnd(14, 34), sw = rnd(-4, 4);
-          f.strokeStyle = "#d9d3c4"; f.lineWidth = 3; f.lineCap = "round"; f.beginPath(); f.moveTo(tx, ty); f.quadraticCurveTo(tx + sw, ty - th * .5, tx + sw * .6, ty - th); f.stroke();
-          f.fillStyle = "#c21f2c"; f.beginPath(); f.ellipse(tx + sw * .6, ty - th - 2, 3.4, 4.2, 0, 0, TAU); f.fill();
+          f.strokeStyle = "rgba(150,146,134,.5)"; f.lineWidth = 2; f.lineCap = "round"; f.beginPath(); f.moveTo(tx, ty); f.quadraticCurveTo(tx + sw, ty - th * .5, tx + sw * .6, ty - th); f.stroke();
+          f.fillStyle = "rgba(120,30,38,.7)"; f.beginPath(); f.ellipse(tx + sw * .6, ty - th - 1.5, 2.4, 3, 0, 0, TAU); f.fill();
         }
       });
       for (i = 0; i < Math.max(2, Math.round(W / 500)); i++) {   // 유리해면
@@ -383,25 +393,26 @@
       var top = 60, bot = floorY - 30, Y = function () { return rnd(top, bot); }, X = function () { return rnd(0, W); }, k;
       fish = []; schools = [];
       var add = function (type, cnt, zs) { for (var i = 0; i < n(cnt); i++) fish.push(makeFish(type, pick(zs), X(), Y())); };
-      add("grenadier", 2, [0]); add("lantern", 6, [0]); add("hatchet", 2, [0]); add("viper", 1, [0]);
-      add("hatchet", 3, [1, 2]); add("viper", 2, [1, 2]); add("dragon", 2, [1, 2]); add("grenadier", 1, [1]);
+      add("grenadier", 2, [0]); add("lantern", 5, [0]); add("hatchet", 2, [0]); add("viper", 1, [0]);
+      add("hatchet", 2, [1, 2]); add("viper", 2, [1, 2]); add("dragon", 2, [1, 2]); add("grenadier", 1, [1]);
       fish.push(makeFish("angler", 1, X(), rnd(bot * .6, bot)));
       if (W > 700) fish.push(makeFish("angler", 2, X(), rnd(bot * .5, bot)));
       for (var s = 0; s < n(2); s++) {   // 랜턴피시 무리
         var c = { x: X(), y: rnd(top, bot * .8), vx: 0, vy: 0, tx: X(), ty: Y(), retarget: 0, speed: rnd(32, 44) }, z = s % 2 ? 1 : 2;
         schools.push(c);
-        for (var m = 0; m < n(14); m++) { var tt = makeFish("lantern", z, c.x + rnd(-40, 40), c.y + rnd(-20, 20)); tt.school = c; tt.ox = rnd(-50, 50); tt.oy = rnd(-26, 26); fish.push(tt); }
+        for (var m = 0; m < n(11); m++) { var tt = makeFish("lantern", z, c.x + rnd(-40, 40), c.y + rnd(-20, 20)); tt.school = c; tt.ox = rnd(-50, 50); tt.oy = rnd(-26, 26); fish.push(tt); }
       }
       jellies = [];
-      for (k = 0; k < n(4); k++) jellies.push(makeJelly(pick([0, 1, 1, 2]), X(), Y()));
-      for (k = 0; k < n(3); k++) jellies.push(makeJelly(pick([0, 1, 2]), X(), Y(), true));
-      shrimps = []; for (k = 0; k < n(6); k++) shrimps.push(makeShrimp(X(), floorY + rnd(14, 26)));
-      whips = []; for (k = 0; k < Math.round(W / 110); k++) whips.push({ x: rnd(0, W), h: rnd(40, 130), ph: rnd(0, TAU), c: pick(["90,232,255", "170,130,255", "80,255,200"]) });
+      for (k = 0; k < n(3); k++) jellies.push(makeJelly(pick([0, 1, 1, 2]), X(), Y()));
+      for (k = 0; k < n(2); k++) jellies.push(makeJelly(pick([0, 1, 2]), X(), Y(), true));
+      shrimps = []; for (k = 0; k < n(5); k++) shrimps.push(makeShrimp(X(), floorY + rnd(14, 26)));
+      whips = []; for (k = 0; k < Math.round(W / 130); k++) whips.push({ x: rnd(0, W), h: rnd(40, 130), ph: rnd(0, TAU), c: pick(["120,225,235", "140,150,240", "110,220,205"]) });
       snow = []; for (k = 0; k < W / 10; k++) snow.push({ x: X(), y: rnd(0, H), r: rnd(.4, 1.4), vy: rnd(4, 12), ph: rnd(0, TAU), a: rnd(.15, .45) });
     };
 
     var resize = function () {
       var nw = window.innerWidth, nh = window.innerHeight;
+      if (!nw || !nh) return;   // 숨겨진 탭 등 크기 0일 때 drawImage 예외 방지
       if (nw === W && Math.abs(nh - H) < 140 && fish.length) return;
       W = nw; H = nh; floorY = H - clamp(H * .1, 54, 110);
       tank.width = Math.round(W * DPR); tank.height = Math.round(H * DPR);
@@ -490,7 +501,7 @@
       g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + sw * .3, by - p.h * .5, tx, ty); g.stroke();
       for (var k = 1; k < 7; k++) { var u = k / 7, x = bx + sw * u * u, y = by - p.h * u; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y - 5); g.moveTo(x, y); g.lineTo(x + 4, y - 5); g.stroke(); }
       g.globalCompositeOperation = "lighter";
-      softDot(g, tx, ty, 10, p.c, .35 + .25 * Math.sin(t * 1.4 + p.ph));
+      softDot(g, tx, ty, 9, p.c, .22 + .18 * Math.sin(t * 1.4 + p.ph));
       g.globalCompositeOperation = "source-over";
     };
     var drawPellet = function (p) {
@@ -503,8 +514,10 @@
     var frame = function (ms) {
       var t = ms / 1000, dt = clamp(t - lastT || .016, 0, .05), i;
       lastT = t;
+      if (!W || !H) return;
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
       g.drawImage(bgC, 0, 0);
+      if (depthP > 0) { g.fillStyle = "rgba(0,2,5," + (depthP * .6).toFixed(3) + ")"; g.fillRect(0, 0, tank.width, tank.height); }   // 깊어질수록 어둡게
       g.setTransform(DPR, 0, 0, DPR, 0, 0);
       // 고래 (먼 배경)
       if (!reduce && !whale && t > nextWhale) { var dir = Math.random() < .5 ? 1 : -1; whale = { dir: dir, x: dir > 0 ? -320 : W + 320, y: rnd(H * .15, H * .4), span: rnd(260, 420), ph: rnd(0, TAU) }; }
@@ -553,12 +566,12 @@
       }
       // 생물발광 반짝임 · 커서 손전등 · 먹이 투하 빛
       g.globalCompositeOperation = "lighter";
-      if (!reduce && Math.random() < .05) sparks.push({ x: rnd(0, W), y: rnd(60, floorY), t: t, c: pick(["90,232,255", "120,180,255", "80,255,200"]), r: rnd(6, 14) });
+      if (!reduce && Math.random() < .035) sparks.push({ x: rnd(0, W), y: rnd(60, floorY), t: t, c: pick(["120,225,235", "120,170,240", "110,220,205"]), r: rnd(5, 12) });
       for (i = sparks.length - 1; i >= 0; i--) {
         var sp = sparks[i], age = Math.max(0, t - sp.t); if (age > 1.2) { sparks.splice(i, 1); continue; }
         softDot(g, sp.x, sp.y, sp.r * (1 + age), sp.c, .7 * (1 - age / 1.2));
       }
-      if (mouse.x != null) softDot(g, mouse.x, mouse.y, 180, "60,130,180", .07);
+      if (mouse.x != null) softDot(g, mouse.x, mouse.y, 220, "70,140,175", .08);   // 잠수정 탐조등
       for (i = surf.length - 1; i >= 0; i--) {
         var sf = surf[i], ag = Math.max(0, t - sf.t); if (ag > 1.4) { surf.splice(i, 1); continue; }
         softDot(g, sf.x, 0, 40 + ag * 120, "255,190,110", .25 * (1 - ag / 1.4));
@@ -567,7 +580,7 @@
     };
 
     var loop = function (ms) {
-      frame(ms);
+      if (!document.body.classList.contains("lock")) frame(ms);   // 데모 모달이 열려 있으면 그리기 쉼
       if (!reduce || pellets.length || performance.now() < keepAlive) requestAnimationFrame(loop);
       else running = false;
     };
@@ -591,7 +604,7 @@
       if (pellets.length > 150) pellets.splice(0, pellets.length - 150);
       surf.push({ x: x, t: now / 1000 });
       feeds++;
-      say(feeds === 1 ? "먹이를 뿌렸어요. 물고기들이 몰려와요" : "먹이를 더 줬어요");
+      say(feeds === 1 ? "먹이를 뿌렸습니다 — 물고기들이 모여듭니다" : "먹이를 더 뿌렸습니다");
       keepAlive = now + 12000; run();
     };
     btn.addEventListener("click", function () { feed(rnd(W * .2, W * .8)); });
@@ -622,20 +635,30 @@
   /* ======================================================
      카드 속 작은 수조 (프로젝트별로 다른 생물)
      ====================================================== */
+  var SPECIMEN = {
+    lantern: ["Myctophidae", "샛비늘치과"], angler: ["Lophiiformes", "아귀목"], hatchet: ["Sternoptychidae", "손도끼고기과"],
+    viper: ["Chauliodus sloani", "독사고기"], jelly: ["Scyphozoa", "해파리강"]
+  };
   document.querySelectorAll(".art[data-species]").forEach(function (el) {
     var type = el.getAttribute("data-species"), c = document.createElement("canvas"), g = c.getContext("2d");
     el.insertBefore(c, el.firstChild);
+    if (SPECIMEN[type] && !el.querySelector(".specimen")) {
+      var lab = document.createElement("span"); lab.className = "specimen"; lab.setAttribute("aria-hidden", "true");
+      lab.innerHTML = "<b>" + SPECIMEN[type][0] + "</b>" + SPECIMEN[type][1];
+      el.appendChild(lab);
+    }
     var W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2), list = [], bubbles = [], visible = false, lastT = 0;
     var draw = function (ms) {
       var t = ms / 1000, dt = clamp(t - lastT || .016, 0, .05), i, x; lastT = t;
       if (!W) return;
       g.setTransform(DPR, 0, 0, DPR, 0, 0);
-      var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#071b2c"); gr.addColorStop(1, "#01060c");
+      var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#061522"); gr.addColorStop(1, "#01050a");
       g.fillStyle = gr; g.fillRect(0, 0, W, H);
       g.globalCompositeOperation = "lighter";
-      for (i = 0; i < 4; i++) softDot(g, (Math.sin(t * .1 + i * 2.3) * .5 + .5) * W, (Math.cos(t * .13 + i) * .4 + .45) * H, 3, "90,232,255", .5 + .5 * Math.sin(t * 2 + i));
+      softDot(g, W * .5, H * .45, Math.max(W, H) * .5, "60,120,150", .08);   // 관측창 조명
+      for (i = 0; i < 4; i++) softDot(g, (Math.sin(t * .1 + i * 2.3) * .5 + .5) * W, (Math.cos(t * .13 + i) * .4 + .45) * H, 2.5, "120,225,235", .3 + .3 * Math.sin(t * 2 + i));
       g.globalCompositeOperation = "source-over";
-      g.fillStyle = "#151b22"; g.beginPath(); g.moveTo(0, H); for (x = 0; x <= W; x += 10) g.lineTo(x, H - 16 - Math.sin(x * .03) * 4); g.lineTo(W, H); g.closePath(); g.fill();
+      g.fillStyle = "#0c1218"; g.beginPath(); g.moveTo(0, H); for (x = 0; x <= W; x += 10) g.lineTo(x, H - 16 - Math.sin(x * .03) * 4); g.lineTo(W, H); g.closePath(); g.fill();
       for (i = 0; i < list.length; i++) {
         var o = list[i];
         if (o.kind === "jelly") {
@@ -647,7 +670,7 @@
         }
       }
       if (Math.random() < .06) bubbles.push({ x: rnd(10, W - 10), y: H - 14, r: rnd(1, 2.6), vy: rnd(20, 40) });
-      g.strokeStyle = "rgba(220,250,255,.55)"; g.lineWidth = .8;
+      g.strokeStyle = "rgba(200,230,240,.22)"; g.lineWidth = .7;
       for (i = bubbles.length - 1; i >= 0; i--) { var b = bubbles[i]; b.y -= b.vy * dt; if (b.y < -5) { bubbles.splice(i, 1); continue; } g.beginPath(); g.arc(b.x, b.y, b.r, 0, TAU); g.stroke(); }
     };
     var size = function () {
@@ -658,7 +681,7 @@
       if (type === "jelly") { for (i = 0; i < 3; i++) { var j = makeJelly(1, rnd(W * .2, W * .8), rnd(H * .3, H * .7)); j.r = rnd(16, 26); j.scale = 1.2; list.push(j); } }
       else {
         var S = SPECIES[type], cnt = type === "lantern" ? 9 : type === "angler" ? 1 : 2;
-        for (i = 0; i < cnt; i++) { var f = makeFish(type, 1, rnd(0, W), rnd(H * .3, H * .65)); f.scale = 70 / ((S.len[0] + S.len[1]) / 2) * (i ? .8 : 1); f.vx = (i % 2 ? -1 : 1) * rnd(14, 22); f.face = f.vx > 0 ? 1 : -1; list.push(f); }
+        for (i = 0; i < cnt; i++) { var f = makeFish(type, 1, rnd(0, W), rnd(H * .3, H * .65)); f.scale = (type === "hatchet" ? 46 : 58) / ((S.len[0] + S.len[1]) / 2) * (i ? .75 : 1); f.vx = (i % 2 ? -1 : 1) * rnd(14, 22); f.face = f.vx > 0 ? 1 : -1; list.push(f); }
       }
       draw(performance.now());
     };
@@ -670,7 +693,23 @@
 
   /* ---------------- 헤더 / 메뉴 ---------------- */
   var header = document.querySelector(".site-header");
-  var onScroll = function () { if (header) header.classList.toggle("scrolled", window.pageYOffset > 24); };
+  // 수심계: 스크롤 위치를 수심(m)으로 환산해 우측에 표시
+  var gauge = document.createElement("div"), gMark, gVal, gZone;
+  gauge.className = "gauge"; gauge.setAttribute("aria-hidden", "true");
+  gauge.innerHTML = '<span class="g-zone"></span><div class="g-track"><i class="g-mark"></i></div><span class="g-val"></span>';
+  document.body.appendChild(gauge);
+  gMark = gauge.querySelector(".g-mark"); gVal = gauge.querySelector(".g-val"); gZone = gauge.querySelector(".g-zone");
+  var lastZone = "";
+  var onScroll = function () {
+    var y = window.pageYOffset, max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (header) header.classList.toggle("scrolled", y > 24);
+    depthP = clamp(y / max, 0, 1);
+    var m = Math.round((320 + depthP * 3880) / 10) * 10;
+    var zone = m < 1000 ? "Mesopelagic" : m < 4000 ? "Bathypelagic" : "Abyssopelagic";
+    gMark.style.top = (depthP * 100) + "%";
+    gVal.innerHTML = m.toLocaleString("en-US") + "<small>m</small>";
+    if (zone !== lastZone) { gZone.textContent = zone; lastZone = zone; }
+  };
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
   var toggle = document.querySelector(".nav-toggle");
   var menu = document.querySelector(".menu");
