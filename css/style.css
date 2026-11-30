@@ -5,23 +5,20 @@
    폰트: Pretendard(한글·본문) · JetBrains Mono(라벨·수치)
    ========================================================== */
 :root {
-  --bg: #02070c;
-  --ink: #e7eef2;
-  --muted: #a4b4be;
-  --dim: #6d808c;
-  --faint: #45565f;
-  --line: rgba(196, 226, 240, .09);
-  --line2: rgba(196, 226, 240, .18);
-  --panel: rgba(4, 11, 18, .88);
-  --panel-hi: rgba(9, 21, 31, .9);
-  --glow: #8fe9e1;
-  --glow-rgb: 143, 233, 225;
-  --amber: #e7b873;
-  --sans: "Pretendard Variable", Pretendard, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
-  --mono: "JetBrains Mono", "Pretendard Variable", Pretendard, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;   /* 한글은 Pretendard로 대체 */
-  --ease: cubic-bezier(.22, .61, .36, 1);
-  --r: 14px;
-  --max: 1200px;
+    --bg: #030609;
+    --ink: #e5e8eb;
+    --muted: #929da5;
+    --dim: #626e77;
+    --faint: #39434a;
+    --line: rgba(220, 230, 240, .07);
+    --line2: rgba(220, 230, 240, .13);
+    --panel: rgba(5, 9, 13, .94);
+    --panel-hi: rgba(9, 15, 20, .96);
+    --glow: #83b9bb;
+    --glow-rgb: 131, 185, 187;
+    --amber: #b9a17b;
+    --r: 3px;
+    --max: 1240px;
 }
 
 * { box-sizing: border-box; }
