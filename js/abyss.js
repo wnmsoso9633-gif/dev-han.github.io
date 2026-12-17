@@ -335,62 +335,166 @@ const acc = new THREE.Vector3(), d = new THREE.Vector3(), coh = new THREE.Vector
 
 /* ---------------- 고래 (W: 물고기 사냥) ---------------- */
 function whaleGeometry() {
-  const prof = [];
-  // 꼬리자루는 가늘게, 머리는 둥글고 뭉툭하게
-  for (let i = 0; i <= 48; i++) {
-    const t = i / 48;
-    const r = t < .68 ? .4 * Math.pow(Math.sin(Math.PI / 2 * t / .68), 1.25) : .4 * Math.sqrt(Math.max(0, 1 - Math.pow((t - .68) / .32, 2.4)));
-    prof.push(new THREE.Vector2(Math.max(r, .006), -1 + t * 2));
+  // 혹등고래: x = -1(꼬리) → +1(주둥이). 단면을 하나씩 깎아 만든 로프트 메시
+  const C = (h) => new THREE.Color(h);
+  const DARK = C(0x1a232b), DARK2 = C(0x2a3640), WHITE = C(0xd2d9dc), PLEAT = C(0x6f7c85), SCAR = C(0x8d9aa2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // Catmull-Rom 보간: 제어점에서 기울기가 끊기지 않아 표면에 굴곡 띠가 생기지 않음
+  const curve = (pts, t) => {
+    let i = 1; while (i < pts.length - 1 && t > pts[i][0]) i++;
+    const v = (k) => pts[Math.max(0, Math.min(pts.length - 1, k))][1];
+    const tt = (k) => pts[Math.max(0, Math.min(pts.length - 1, k))][0];
+    const u = Math.min(1, Math.max(0, (t - tt(i - 1)) / (tt(i) - tt(i - 1))));
+    const p0 = v(i - 2), p1 = v(i - 1), p2 = v(i), p3 = v(i + 1);
+    const m1 = (p2 - p0) * .5 * (tt(i) - tt(i - 1)) / Math.max(1e-6, tt(i) - tt(i - 2)) * 2;
+    const m2 = (p3 - p1) * .5 * (tt(i) - tt(i - 1)) / Math.max(1e-6, tt(i + 1) - tt(i - 1)) * 2;
+    const u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * p1 + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2 + (u3 - u2) * m2;
+  };
+  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const noise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    return lerp(lerp(hash(xi, yi), hash(xi + 1, yi), u), lerp(hash(xi, yi + 1), hash(xi + 1, yi + 1), u), v);
+  };
+  const fbm = (x, y) => noise(x, y) * .6 + noise(x * 2.3, y * 2.3) * .3 + noise(x * 5.1, y * 5.1) * .1;
+
+  function loft(R, M, fn, flip = false) {
+    const pos = [], col = [], part = [], jaw = [], span = [], idx = [];
+    for (let i = 0; i < R; i++) for (let j = 0; j < M; j++) {
+      const v = fn(i / (R - 1), j / M * Math.PI * 2);
+      pos.push(...v.p); col.push(v.c.r, v.c.g, v.c.b); part.push(v.part); jaw.push(v.jaw || 0); span.push(v.span || 0);
+    }
+    for (let i = 0; i < R - 1; i++) for (let j = 0; j < M; j++) {
+      const a = i * M + j, b = i * M + (j + 1) % M, c = (i + 1) * M + j, d = (i + 1) * M + (j + 1) % M;
+      if (flip) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 1));
+    g.setAttribute('aJaw', new THREE.Float32BufferAttribute(jaw, 1));
+    g.setAttribute('aSpan', new THREE.Float32BufferAttribute(span, 1));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
   }
-  const body = new THREE.LatheGeometry(prof, 32);
-  body.rotateZ(-Math.PI / 2);
-  body.scale(1, .74, .92);
-  const tri = (arr) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); return g; };
-  // 꼬리지느러미(수평), 가슴지느러미(길게), 등지느러미
-  const fluke = tri([-.93, 0, 0, -1.42, .02, .62, -1.2, 0, .08, -.93, 0, 0, -1.2, 0, -.08, -1.42, .02, -.62, -.93, 0, 0, -1.2, 0, .08, -1.2, 0, -.08]);
-  const pec = tri([.42, -.2, .26, -.12, -.36, .98, .2, -.26, .3, .42, -.2, -.26, .2, -.26, -.3, -.12, -.36, -.98]);
-  const dorsal = tri([-.34, .11, 0, -.58, .27, 0, -.68, .07, 0]);
-  const parts = [body.toNonIndexed(), fluke, pec, dorsal];
-  for (const g of parts.slice(1)) { g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 2).fill(0), 2)); g.computeVertexNormals(); }
-  const geo = mergeGeometries(parts);
-  geo.computeVertexNormals();
-  return geo;
+
+  // ---- 몸통 프로파일 (t: 0 꼬리 → 1 주둥이)
+  const W = [[0, .012], [.06, .022], [.16, .055], [.3, .15], [.45, .245], [.58, .29], [.7, .285], [.8, .245], [.88, .185], [.94, .125], [.98, .065], [1, .012]];
+  const HT = [[0, .016], [.06, .042], [.16, .08], [.3, .15], [.45, .205], [.58, .22], [.7, .19], [.8, .145], [.88, .1], [.94, .072], [.98, .045], [1, .01]];
+  const HB = [[0, .016], [.06, .042], [.16, .075], [.3, .145], [.45, .215], [.58, .265], [.7, .285], [.8, .27], [.88, .215], [.94, .15], [.98, .075], [1, .01]];
+  const YC = [[0, .01], [.2, 0], [.7, -.005], [.9, -.02], [1, -.03]];
+  const body = loft(150, 64, (t, a) => {
+    const s = Math.sin(a), c = Math.cos(a);
+    const hump = .035 * Math.exp(-Math.pow((t - .335) / .035, 2)) * sstep(.1, .9, s);           // 작은 등지느러미 혹
+    const keel = .02 * Math.exp(-Math.pow((t - .12) / .08, 2)) * (Math.abs(s) > .9 ? 1 : 0);      // 꼬리자루 용골
+    let w = curve(W, t), top = curve(HT, t) + hump + keel, bot = curve(HB, t) + (s < 0 ? keel : 0);
+    let ry = s * (s > 0 ? top : bot), rz = c * w;
+    // 주둥이 윗면은 평평하게(로스트럼)
+    if (s > 0 && t > .82) ry *= lerp(1, .72 + .28 * Math.pow(Math.abs(s), 3), sstep(.82, .95, t));
+    // 목 주름(ventral pleats)
+    const sj = s + (fbm(t * 14, a * 3) - .5) * .18, st0 = .44 + .2 * (1 + sj);
+    const throat = sstep(st0, st0 + .07, t) * sstep(.995, .94, t) * sstep(-.16, -.42, sj);
+    const groove = Math.pow(.5 + .5 * Math.cos(a * 120), 6);
+    const k = 1 - .022 * groove * throat;
+    // 머리 위·아래턱의 결절(tubercles)
+    const tub = (t > .84 ? Math.pow(Math.max(0, Math.sin(t * 240) * Math.sin(a * 22)), 14) * .012 * sstep(.84, .88, t) : 0) * (s > .25 || (s < -.05 && s > -.35) ? 1 : 0);
+    const y = curve(YC, t) + ry * k + s * tub, z = rz * k + c * tub;
+    // 색: 진회색 등 + 흰 목 + 흉터·얼룩
+    const belly = sstep(-.1, -.55, s);
+    const n = fbm(t * 34, a * 5.5);
+    let col = DARK.clone().lerp(DARK2, sstep(.35, .8, n) * .6);
+    const patch = sstep(-.45, -.8, s) * sstep(.25, .36, t) * (1 - sstep(.5, .6, t)) * sstep(.5, .66, fbm(t * 9 + 3, a * 3));
+    col.lerp(WHITE, Math.max(throat * .9, patch * .6));
+    
+    const sc = fbm(t * 28 + 7, a * 26); if (sc > .8 && throat < .2) col.lerp(SCAR, (sc - .8) * 3);                                // 긁힌 자국
+    if (Math.abs(t - .805) < .006 && Math.abs(s + .03) < .035 && Math.abs(c) > .9) col.setRGB(.01, .01, .012); // 눈
+    if (t > .8 && Math.abs(s + .01) < .012) col.multiplyScalar(.45);                               // 입술선
+    const jw = t > .76 && s < -.01 ? sstep(.76, .82, t) : 0;
+    return { p: [-1 + t * 2, y, z], c: col, part: 0, jaw: jw };
+  });
+
+  // ---- 가슴지느러미: 몸길이 1/3, 앞가장자리 결절, 흰색
+  const pec = (side) => {
+    const root = new THREE.Vector3(.42, -.14, side * .19);
+    const dir = new THREE.Vector3(-.48, -.58, side * .66).normalize();
+    const ca = new THREE.Vector3(1, 0, 0).addScaledVector(dir, -dir.x).normalize();
+    const ta = new THREE.Vector3().crossVectors(dir, ca).normalize();
+    return loft(46, 16, (s, b) => {
+      const L = .72, bend = Math.sin(s * Math.PI) * .05;
+      const ctr = root.clone().addScaledVector(dir, s * L).addScaledVector(ca, -bend);
+      const tubs = s > .08 ? Math.pow(Math.abs(Math.sin(s * 30)), 3) * .016 * (1 - s * .5) : 0;
+      const chord = (.15 * (1 - .78 * s) + .006) * (s < .05 ? .7 + s * 6 : 1);
+      const cb = Math.cos(b), sb = Math.sin(b);
+      const half = cb > 0 ? chord * .42 + tubs * cb : chord * .58;
+      const th = .026 * (1 - .65 * s) + .003;
+      const p = ctr.clone().addScaledVector(ca, cb * half).addScaledVector(ta, sb * th);
+      const upper = (ta.y * sb) > 0;
+      let col = WHITE.clone();
+      if (upper) col = DARK.clone().lerp(WHITE, sstep(.15, .75, s) * sstep(.35, .55, fbm(s * 12, b * 2 + side)) * .9 + .05);
+      if (s > .95) col.lerp(DARK2, .3);
+      return { p: [p.x, p.y, p.z], c: col, part: 1, span: s };
+    }, true);
+  };
+
+  // ---- 꼬리지느러미: 넓고 뒤로 휜 날개, 뒷가장자리 톱니, 아랫면 흑백 무늬
+  const fluke = (side) => loft(40, 14, (s, b) => {
+    const cx = -1.0 - .12 * s * s, cz = side * (.015 + .36 * s);
+    const chord = .2 * (1 - .75 * s) + .014;
+    const cb = Math.cos(b), sb = Math.sin(b);
+    const serr = cb < 0 ? Math.abs(Math.sin(s * 46)) * .012 * sstep(.15, .4, s) : 0;
+    const half = cb > 0 ? chord * .38 : chord * .62 + serr;
+    const th = .022 * (1 - .7 * s) + .003;
+    const x = cx + cb * half - (s > .85 ? (s - .85) * .25 : 0);
+    let col;
+    if (sb > 0) col = DARK.clone();
+    else col = WHITE.clone().lerp(DARK, Math.max(sstep(.4, .62, fbm(s * 7 + side * 5, cb * 2)), cb < -.6 ? .8 : 0, s < .1 ? .7 : 0));
+    return { p: [x, sb * th, cz], c: col, part: 2, span: s };
+  }, side > 0);
+
+  return mergeGeometries([body, pec(1), pec(-1), fluke(1), fluke(-1)]);
 }
 const uOpen = { value: 0 }, uSwim = { value: 1 };
-const whaleMat = new THREE.MeshStandardMaterial({ color: 0x335a78, metalness: .2, roughness: .5, side: THREE.DoubleSide, emissive: 0x03121a });
+const whaleMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .05, roughness: .42, side: THREE.DoubleSide });
 whaleMat.onBeforeCompile = (sh) => {
   sh.uniforms.uTime = uTime; sh.uniforms.uOpen = uOpen; sh.uniforms.uSwim = uSwim;
   sh.vertexShader = sh.vertexShader
     .replace('#include <common>', `#include <common>
-      uniform float uTime; uniform float uOpen; uniform float uSwim; varying vec3 vP;`)
+      uniform float uTime; uniform float uOpen; uniform float uSwim;
+      attribute float aPart; attribute float aJaw; attribute float aSpan; varying float vPart; varying vec3 vP;`)
     .replace('#include <begin_vertex>', `#include <begin_vertex>
-      vP = position;
-      float tailW = smoothstep(.2, -1.45, transformed.x);
-      transformed.y += sin(uTime * 2.6 * uSwim - transformed.x * 2.2) * .16 * tailW;
-      float jaw = smoothstep(.45, 1., transformed.x) * step(transformed.y, -.015);
-      transformed.y -= uOpen * .2 * jaw;
-      transformed.x -= uOpen * .03 * jaw;`);
+      vPart = aPart; vP = position;
+      if (aJaw > 0.) {
+        float ang = -uOpen * .42 * aJaw; vec2 h = vec2(.52, -.03); vec2 q = transformed.xy - h;
+        transformed.xy = h + mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * q;
+      }
+      if (aPart > .5 && aPart < 1.5) transformed.y += sin(uTime * 1.3 + 1.) * .08 * aSpan * aSpan;
+      float tw = smoothstep(.3, -1.1, transformed.x);
+      transformed.y += sin(uTime * 1.9 * uSwim - transformed.x * 2.1) * .12 * tw * tw;`);
   sh.fragmentShader = sh.fragmentShader
     .replace('#include <common>', `#include <common>
-      varying vec3 vP;`)
+      varying float vPart; varying vec3 vP;`)
     .replace('#include <color_fragment>', `#include <color_fragment>
-      float belly = smoothstep(-.04, -.22, vP.y) * step(-.9, vP.x);
-      float grooves = .55 + .45 * smoothstep(.2, .8, abs(sin(vP.z * 70.)));
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .72, .78) * mix(1., grooves, step(.15, vP.x)), belly * .8);
-      vec2 sg = vP.xz * vec2(22., 26.); float sh = fract(sin(dot(floor(sg), vec2(12.9898, 78.233))) * 43758.5453);
-      float spots = step(.78, sh) * smoothstep(.34, .16, length(fract(sg) - .5)) * (1. - belly) * step(-.8, vP.x);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78, .88, .92), spots * .6);`)
+      if (vPart < .5) {
+        // 목 주름: 흰 목 부분에만 몸 축 방향의 가는 홈
+        float ang = atan(vP.y + .01, abs(vP.z));
+        float wm = smoothstep(.32, .5, dot(diffuseColor.rgb, vec3(.333)));
+        float g = pow(.5 + .5 * cos(ang * 46.), 7.);
+        float fade = smoothstep(-.1, .1, vP.x) * smoothstep(.99, .9, vP.x) * smoothstep(-.02, -.08, vP.y);
+        diffuseColor.rgb *= 1. - .4 * g * wm * fade;
+      }
+      if (!gl_FrontFacing && vPart < .5) diffuseColor.rgb = vec3(.32, .12, .13);`)
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      float fr = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.6);
-      float lateral = smoothstep(.018, .0, abs(vP.y - .03)) * step(.6, sin(vP.x * 55.)) * step(-.85, vP.x) * step(vP.x, .75);
-      totalEmissiveRadiance += vec3(.16, .55, .78) * fr * .85 + vec3(.3, .95, 1.) * lateral * .9;`);
+      float fr = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 3.);
+      totalEmissiveRadiance += vec3(.05, .16, .24) * fr + diffuseColor.rgb * vec3(.2, .26, .32);`);
 };
 const whale = new THREE.Mesh(whaleGeometry(), whaleMat);
-const WHALE_S = small ? 2.4 : 3.3;
+const WHALE_S = small ? 2.6 : 3.8;
 whale.scale.setScalar(WHALE_S);
 whale.visible = false;
 scene.add(whale);
-const whaleLight = new THREE.PointLight(0x7fe9ff, 0, 18, 1.6);
+const whaleLight = new THREE.PointLight(0xa9e6ff, 0, 22, 1.4);
 scene.add(whaleLight);
 const W = { state: 'off', p: new THREE.Vector3(), dir: new THREE.Vector3(1, 0, 0), speed: 0, timer: 0, eaten: 0, exit: 1, roll: 0, mouth: new THREE.Vector3(), target: null };
 const mouthLocal = new THREE.Vector3(1.02, -.06, 0);
