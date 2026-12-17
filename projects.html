@@ -200,12 +200,12 @@
             </div>
           </article>
           <article class="card glass reveal" data-tags="ai">
-            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M22 58L28 6M42 58L36 6"/><path d="M32 10v6M32 24v6M32 38v6M32 52v4" stroke-dasharray="2 0"/><rect x="38" y="30" width="16" height="12" rx="3"/><circle cx="41" cy="44" r="2"/><circle cx="51" cy="44" r="2"/><rect x="36" y="27" width="20" height="18" stroke-dasharray="3 2"/><path d="M8 36h6M8 40h4" /></svg><span class="no">08</span></div>
+            <div class="thumb"><video src="assets/video/blackbox-detect.mp4" poster="assets/shots/blackbox.webp" autoplay muted loop playsinline preload="metadata" aria-label="블랙박스 영상 차선·차량 인식 결과"></video><span class="no">08</span></div>
             <div class="body">
               <div class="tags"><span>AI</span><span>Vision</span><span>Android</span></div>
               <h3>블랙박스 교통법규 위반 탐지 · 신고 자료 생성기</h3>
               <p>블랙박스 영상에서 위반 후보를 자동으로 찾아 앞뒤 2초 클립, 번호판 확대 사진, 신고 문안까지 만들어 주는 개인 프로젝트. PC · PWA · 안드로이드 앱에서 같은 엔진이 돕니다.</p>
-              
+              <div class="actions"><a class="link-u" href="demos.html#demo-blackbox">인식 결과 영상 →</a></div>
               <details class="more"><summary>자세히 보기</summary><div class="inner">
                 <h4>Role</h4><ul><li>기획 · 설계 · 구현 (개인 프로젝트)</li></ul>
                 <h4>Highlights</h4><ul><li>YOLO11n + ByteTrack 차량 추적, <strong>실선·점선 · 백색·황색 차선 판별</strong>로 실선 · 중앙선 침범 탐지</li><li>야간 방향지시등 점멸과 전조/후미등 전환으로 <strong>방향지시등 미점등 차로 변경 · 불법 유턴</strong> 판정 — 야간 영상 5개 · 차량 274대에서 오탐 0</li><li>번호판 OCR(PaddleOCR → ONNX)은 최적 프레임 선택과 단계별 재시도로 8/8 프레임 인식</li><li>사진용 프레임 추출 <strong>4.5배</strong>(10.5s → 2.3s), 밝기 계산 <strong>13배</strong>(6.6ms → 0.5ms) 가속</li><li>Chaquopy로 Python 엔진을 <strong>안드로이드 앱에 그대로 탑재</strong>, MediaCodec · Media3로 클립 생성</li><li>pytest 약 2,100 케이스(파라미터화 포함), 라벨링 도구와 재현율 · 정밀도 평가 스크립트</li></ul>

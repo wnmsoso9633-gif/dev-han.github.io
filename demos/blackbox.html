@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>blackbox guard · 차선·차량 인식 결과 (Demo)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="assets/lab.css" />
+  <style>
+    :root { --a: #facc15; --a2: #4ade80; --a3: #f87171; }
+    .lab-brand i { color: #1a1503; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 24px 28px; display: grid; grid-template-columns: 1fr 300px; gap: 18px; }
+    @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; padding: 14px; } }
+    video { width: 100%; display: block; border-radius: 12px; border: 1px solid var(--line); background: #000; }
+    .key { display: grid; grid-template-columns: 28px 1fr; gap: 8px 10px; align-items: center; font-size: 12.5px; margin-top: 10px; }
+    .sw { height: 4px; border-radius: 2px; } .bx { height: 14px; border: 2px solid #facc15; border-radius: 2px; }
+    .flow { font-size: 12px; color: var(--sub); line-height: 1.9; margin: 8px 0 0; padding-left: 18px; }
+    .flow b { color: var(--ink); font-weight: 600; }
+    .ctrl { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="lab-top">
+    <div class="lab-brand"><i>G</i>blackbox guard <small>블랙박스 위반 탐지 — 인식 결과 영상</small></div>
+    <span class="badge hot">Real footage</span><span class="badge">번호판 모자이크 처리</span>
+  </header>
+  <main class="wrap">
+    <section class="pane" style="padding:12px">
+      <video id="v" src="../assets/video/blackbox-detect.mp4" poster="../assets/shots/blackbox.webp" autoplay muted loop playsinline></video>
+      <div class="ctrl">
+        <button class="b" id="pp">일시정지</button>
+        <span class="seg" id="sp"><button data-r=".5">0.5×</button><button data-r="1" class="on">1×</button><button data-r="2">2×</button></span>
+      </div>
+    </section>
+    <aside class="col">
+      <section class="pane">
+        <h2>화면 보는 법</h2>
+        <div class="key">
+          <div class="sw" style="background:#4ade80"></div><span>점선 차선 — 진로 변경 가능</span>
+          <div class="sw" style="background:#f87171"></div><span>실선 차선 — 넘으면 위반 후보</span>
+          <div class="bx"></div><span>차량 검출 · 추적 ID (YOLO11n + ByteTrack)</span>
+        </div>
+      </section>
+      <section class="pane">
+        <h2>처리 흐름</h2>
+        <ol class="flow">
+          <li><b>프레임 디코딩</b> — 30fps H.264, 2프레임마다 분석</li>
+          <li><b>차량 검출·추적</b> — 같은 차에 같은 ID 유지</li>
+          <li><b>차선 판별</b> — 실선/점선, 백색/황색</li>
+          <li><b>위반 규칙</b> — 실선 침범, 중앙선, 방향지시등, 유턴</li>
+          <li><b>번호판 OCR</b> — 최적 프레임 선택 + 단계별 재시도</li>
+          <li><b>신고 자료</b> — 앞뒤 2초 클립, 확대 사진, 문안</li>
+        </ol>
+      </section>
+      <p class="note">※ 직접 촬영한 야간 주행 영상에 프로젝트의 디버그 출력(차선·차량 인식)을 그린 화면입니다. 공개를 위해 모든 차량의 번호판 영역을 모자이크했고 음성은 제거했습니다.</p>
+    </aside>
+  </main>
+  <script>
+    const v = document.getElementById('v');
+    document.getElementById('pp').onclick = (e) => { if (v.paused) { v.play(); e.target.textContent = '일시정지'; } else { v.pause(); e.target.textContent = '재생'; } };
+    document.querySelectorAll('#sp button').forEach(b => b.onclick = () => { v.playbackRate = +b.dataset.r; document.querySelectorAll('#sp button').forEach(x => x.classList.toggle('on', x === b)); });
+  </script>
+</body>
+</html>
