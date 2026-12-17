@@ -24,7 +24,7 @@ try {
 document.documentElement.classList.add('has-webgl');
 renderer.setPixelRatio(Math.min(devicePixelRatio, lowPower ? 1.25 : 1.75));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = .92;
+renderer.toneMappingExposure = .82;
 
 const scene = new THREE.Scene();
 const FOG = new THREE.Color(0x010a11);
@@ -43,7 +43,7 @@ scene.add(new THREE.HemisphereLight(0x3a7f99, 0x02060a, 0.55));
 const sun = new THREE.DirectionalLight(0x9fdcff, 0.9);
 sun.position.set(-3, 20, 6);
 scene.add(sun);
-const jellyLight = new THREE.PointLight(0x5ff2e6, 30, 18, 1.6);
+const jellyLight = new THREE.PointLight(0x9fe3da, 18, 16, 1.6);
 scene.add(jellyLight);
 
 /* ---------------- 배경 그라디언트 돔 ---------------- */
@@ -124,7 +124,7 @@ const snowMat = new THREE.ShaderMaterial({
 scene.add(new THREE.Points(snowGeo, snowMat));
 
 /* ---------------- 해파리 ---------------- */
-function makeJelly({ scale = 1, hue = new THREE.Color(0x5ff2e6), hue2 = new THREE.Color(0xb98cff), tentacles = 40, seed = 0 } = {}) {
+function makeJelly({ scale = 1, hue = new THREE.Color(0x8fe0d6), hue2 = new THREE.Color(0x93a9d8), tentacles = 40, seed = 0 } = {}) {
   const group = new THREE.Group();
   const uPulse = { value: 0 };
   const common = { uTime, uPulse, uColA: { value: hue }, uColB: { value: hue2 }, uSeed: { value: seed } };
@@ -255,7 +255,7 @@ function makeJelly({ scale = 1, hue = new THREE.Color(0x5ff2e6), hue2 = new THRE
   return group;
 }
 
-const hero = makeJelly({ scale: small ? .95 : 1.25, tentacles: lowPower ? 32 : 56 });
+const hero = makeJelly({ scale: small ? .8 : .95, tentacles: lowPower ? 32 : 56 });
 scene.add(hero);
 const jellies = [hero];
 const minor = [
@@ -296,7 +296,7 @@ function fishGeometry() {
   geo.computeVertexNormals();
   return geo;
 }
-const FISH = lowPower ? 70 : 170;
+const FISH = lowPower ? 50 : 110;
 const fishMat = new THREE.MeshStandardMaterial({ color: 0x1b3a48, metalness: .55, roughness: .38, side: THREE.DoubleSide, emissive: 0x041016 });
 fishMat.onBeforeCompile = (sh) => {
   sh.uniforms.uTime = uTime;
@@ -517,7 +517,7 @@ function summonWhale() {
   W.dir.set(W.exit, rand(-.1, .1), 0).normalize();
   W.speed = 5; W.timer = 0; W.eaten = 0; W.state = 'hunt';
   whale.visible = true;
-  whaleHud('🐋 고래 출현 — 물고기를 사냥합니다');
+  whaleHud('Whale · hunting');
 }
 function stepWhale(dt, t) {
   if (W.state === 'off') {
@@ -550,7 +550,7 @@ function stepWhale(dt, t) {
     wDesired.set(W.exit, .12, 0).normalize();
     if (Math.abs(W.p.x) > 26) {
       W.state = 'off'; whale.visible = false; whaleLight.intensity = 0;
-      whaleHud(W.eaten ? `🐋 ${W.eaten}마리 꿀꺽! 물고기는 곧 다시 돌아와요` : '🐋 고래가 돌아갔어요');
+      whaleHud(`Whale · ${W.eaten} caught`);
       hudTimer = 3.5;
       for (const f of F) if (f.dead) f.respawnAt = t + rand(1.5, 6);
       uOpen.value = 0;
@@ -590,7 +590,7 @@ function stepWhale(dt, t) {
   if (Math.random() < dt * 14) emitSpark(new THREE.Vector3().copy(W.p).addScaledVector(W.dir, -rand(0, 2)), 1, .6);
   if (W.state === 'hunt') {
     const left = F.reduce((n, f) => n + (f.dead ? 0 : 1), 0);
-    whaleHud(`🐋 사냥 중 · ${W.eaten}마리 꿀꺽 · 남은 물고기 ${left}  (W: 돌려보내기)`);
+    whaleHud(`Whale · ${W.eaten} caught · ${left} left`);
   }
 }
 
@@ -674,7 +674,7 @@ function shock(at) {
 /* ---------------- 포스트 프로세싱 ---------------- */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), lowPower ? .7 : .85, .55, .2);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), lowPower ? .45 : .5, .5, .28);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -737,8 +737,8 @@ function heroTarget(t) {
   // 데스크톱: 히어로 오른쪽, 하위 페이지: 오른쪽 위 멀리 / 모바일: 중앙 뒤쪽
   const aspect = camera.aspect;
   const xOff = small ? 0 : Math.min(6.2, 3.0 * aspect);
-  const base = small ? new THREE.Vector3(2.2, isHome ? 3.2 : 2.6, -7)
-    : isHome ? new THREE.Vector3(xOff, 1.2, 0) : new THREE.Vector3(xOff + 1, 1.6, -4);
+  const base = small ? new THREE.Vector3(2.8, isHome ? 4.6 : 2.6, -10)
+    : isHome ? new THREE.Vector3(xOff + 1.2, 1.8, -5) : new THREE.Vector3(xOff + 1, 1.6, -4);
   if (!isHome) base.y += camY;
   base.x += Math.sin(t * .21) * .5;
   base.y += Math.sin(t * .33) * .35;
@@ -869,7 +869,6 @@ function step(now) {
   }
 
   // 포인터 궤적 발광 플랑크톤
-  if (pointerMoved && !small) { emitSpark(worldAtPointer(1.5), 1, .2); pointerMoved = .5; }
   for (let i = 0; i < SPARK; i++) {
     if (spLife[i] <= 0) continue;
     spLife[i] = Math.max(0, spLife[i] - dt * .9);
