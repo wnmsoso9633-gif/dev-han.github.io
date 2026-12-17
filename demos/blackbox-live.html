@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>blackbox guard · 브라우저 실시간 차량 검출 (Demo)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="assets/lab.css" />
+  <style>
+    :root { --a: #facc15; --a2: #4ade80; --a3: #38bdf8; }
+    .lab-brand i { color: #1a1503; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 24px 28px; display: grid; grid-template-columns: 1fr 300px; gap: 18px; }
+    @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; padding: 12px; } }
+    .stage { position: relative; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16 / 9; }
+    .stage canvas { width: 100%; height: 100%; display: block; }
+    .stage video { display: none; }
+    .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(3,8,14,.72); text-align: center; padding: 20px; }
+    .overlay b { display: block; font-size: 15px; margin-bottom: 6px; }
+    .overlay .bar { width: 240px; height: 6px; background: rgba(255,255,255,.1); border-radius: 6px; overflow: hidden; margin: 12px auto 0; }
+    .overlay .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--a), var(--a2)); transition: width .2s; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stats div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+    .stats span { font-size: 11px; color: var(--sub); display: block; }
+    .stats b { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .ctrl { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    .file { position: relative; overflow: hidden; }
+    .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .sl { display: grid; grid-template-columns: 1fr 48px; gap: 8px; align-items: center; }
+    .sl output { text-align: right; color: var(--a); font-weight: 700; }
+    .chk { display: flex; gap: 8px; align-items: center; font-size: 12.5px; margin-top: 8px; }
+    .log { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--muted); margin-top: 8px; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <header class="lab-top">
+    <div class="lab-brand"><i>G</i>blackbox guard <small>브라우저에서 바로 도는 YOLO11 차량 검출 · 추적 · 번호판 자동 모자이크</small></div>
+    <span class="badge hot">On-device</span><span class="badge">영상은 서버로 전송되지 않습니다</span>
+  </header>
+  <main class="wrap">
+    <section class="pane" style="padding:12px">
+      <div class="stage">
+        <canvas id="view" width="1280" height="720"></canvas>
+        <video id="vid" muted playsinline loop crossorigin="anonymous" src="../assets/video/blackbox-sample.mp4"></video>
+        <div class="overlay" id="ov"><div><b id="ovTitle">모델 불러오는 중…</b><span id="ovSub" class="note">YOLO11n (ONNX, 10.7MB)</span><div class="bar"><i id="ovBar"></i></div></div></div>
+      </div>
+      <div class="ctrl">
+        <button class="b pri" id="play" disabled>재생</button>
+        <button class="b" id="sample">샘플 영상</button>
+        <label class="b file">내 영상 열기 (로컬에서만 처리)<input type="file" id="file" accept="video/*" /></label>
+        <span class="note" id="srcName">샘플: 야간 고속도로 12초 (번호판 사전 모자이크)</span>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+    <aside class="col">
+      <section class="pane">
+        <h2>실행 상태</h2>
+        <div class="stats" style="margin-top:10px">
+          <div><span>백엔드</span><b id="sBackend">–</b></div>
+          <div><span>추론 시간</span><b id="sMs">–</b></div>
+          <div><span>처리 FPS</span><b id="sFps">–</b></div>
+          <div><span>추적 중인 차량</span><b id="sCount">0</b></div>
+        </div>
+      </section>
+      <section class="pane">
+        <h2>설정</h2>
+        <label class="f" style="margin-top:8px">신뢰도 임계값<div class="sl"><input type="range" id="conf" min="0.15" max="0.8" step="0.05" value="0.3" /><output id="confO">0.30</output></div></label>
+        <label class="chk"><input type="checkbox" id="mask" checked /> 번호판 추정 영역 자동 모자이크</label>
+        <label class="chk"><input type="checkbox" id="ids" checked /> 추적 ID · 클래스 표시</label>
+      </section>
+      <section class="pane">
+        <h2>처리 과정</h2>
+        <ol class="flow" style="font-size:12px;color:var(--sub);line-height:1.9;padding-left:18px;margin:8px 0 0">
+          <li>프레임을 640×384로 레터박스, RGB 0–1 정규화</li>
+          <li>ONNX Runtime Web — WebGPU, 없으면 WASM(SIMD)</li>
+          <li>출력 84×5040 디코딩 → 차량 4종 필터 → NMS</li>
+          <li>IoU 기반 추적으로 같은 차에 같은 ID 유지</li>
+          <li>차량 박스 하단 중앙(번호판 위치)을 픽셀화</li>
+        </ol>
+      </section>
+      <p class="note">모델: Ultralytics YOLO11n (AGPL-3.0) · 샘플은 직접 촬영한 영상이며 번호판을 미리 모자이크했습니다.</p>
+    </aside>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
+  <script>
+  const $ = (s) => document.querySelector(s);
+  const W = 640, H = 384;
+  const VEHICLE = { 2: 'car', 3: 'motorcycle', 5: 'bus', 7: 'truck' };
+  const COLOR = { car: '#facc15', motorcycle: '#f472b6', bus: '#38bdf8', truck: '#4ade80' };
+  const vid = $('#vid'), view = $('#view'), vctx = view.getContext('2d');
+  const pre = document.createElement('canvas'); pre.width = W; pre.height = H;
+  const pctx = pre.getContext('2d', { willReadFrequently: true });
+  const tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
+  let session, backend = '', busy = false, tracks = [], nextId = 1, lastT = performance.now(), fpsAvg = 0, msAvg = 0;
+  ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+  ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+
+  async function fetchWithProgress(url) {
+    const res = await fetch(url);
+    const total = +res.headers.get('content-length') || 10674088;
+    const reader = res.body.getReader(); const chunks = []; let got = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; $('#ovBar').style.width = (got / total * 100).toFixed(0) + '%'; }
+    const buf = new Uint8Array(got); let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
+    return buf;
+  }
+
+  async function init() {
+    try {
+      const model = await fetchWithProgress('assets/models/yolo11n.onnx');
+      $('#ovTitle').textContent = '추론 엔진 준비 중…';
+      const forced = new URLSearchParams(location.search).get('ep'); // ?ep=wasm 로 강제 가능
+      const tries = forced ? [forced] : ('gpu' in navigator) ? ['webgpu', 'wasm'] : ['wasm'];
+      for (const ep of tries) {
+        try { session = await ort.InferenceSession.create(model, { executionProviders: [ep], graphOptimizationLevel: 'all' }); backend = ep; break; }
+        catch (e) { $('#log').textContent = `${ep} 사용 불가 → 다음 백엔드 시도`; }
+      }
+      if (!session) throw new Error('사용 가능한 실행 백엔드가 없습니다');
+      $('#sBackend').textContent = backend.toUpperCase();
+      // 워밍업
+      await session.run({ images: new ort.Tensor('float32', new Float32Array(3 * W * H), [1, 3, H, W]) });
+      $('#ov').style.display = 'none';
+      $('#play').disabled = false;
+      vid.play().then(() => $('#play').textContent = '일시정지').catch(() => {});
+      loop();
+    } catch (e) {
+      $('#ovTitle').textContent = '모델을 불러오지 못했습니다';
+      $('#ovSub').textContent = e.message;
+    }
+  }
+
+  function letterbox() {
+    const vw = vid.videoWidth, vh = vid.videoHeight;
+    const s = Math.min(W / vw, H / vh), nw = vw * s, nh = vh * s, dx = (W - nw) / 2, dy = (H - nh) / 2;
+    pctx.fillStyle = '#727272'; pctx.fillRect(0, 0, W, H);
+    pctx.drawImage(vid, dx, dy, nw, nh);
+    const d = pctx.getImageData(0, 0, W, H).data, n = W * H, f = new Float32Array(3 * n);
+    for (let i = 0, j = 0; i < n; i++, j += 4) { f[i] = d[j] / 255; f[i + n] = d[j + 1] / 255; f[i + 2 * n] = d[j + 2] / 255; }
+    return { tensor: new ort.Tensor('float32', f, [1, 3, H, W]), s, dx, dy };
+  }
+
+  function decode(out, s, dx, dy, conf) {
+    const data = out.data, N = out.dims[2], dets = [];
+    for (let i = 0; i < N; i++) {
+      let best = -1, bs = 0;
+      for (const c of [2, 3, 5, 7]) { const v = data[(4 + c) * N + i]; if (v > bs) { bs = v; best = c; } }
+      if (bs < conf) continue;
+      const cx = data[i], cy = data[N + i], w = data[2 * N + i], h = data[3 * N + i];
+      dets.push({ x1: (cx - w / 2 - dx) / s, y1: (cy - h / 2 - dy) / s, x2: (cx + w / 2 - dx) / s, y2: (cy + h / 2 - dy) / s, score: bs, cls: VEHICLE[best] });
+    }
+    dets.sort((a, b) => b.score - a.score);
+    const keep = [];
+    for (const d of dets) if (keep.every(k => iou(k, d) < 0.45)) keep.push(d);
+    return keep;
+  }
+
+  function iou(a, b) {
+    const ix = Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)), iy = Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
+    const inter = ix * iy, u = (a.x2 - a.x1) * (a.y2 - a.y1) + (b.x2 - b.x1) * (b.y2 - b.y1) - inter;
+    return u > 0 ? inter / u : 0;
+  }
+
+  // 그리디 IoU 매칭 추적기 — 같은 차량에 같은 ID 유지, 6프레임 동안 놓치면 제거
+  function track(dets) {
+    const used = new Set();
+    for (const t of tracks) {
+      let bi = -1, bv = 0.3;
+      dets.forEach((d, i) => { if (!used.has(i)) { const v = iou(t, d); if (v > bv) { bv = v; bi = i; } } });
+      if (bi >= 0) { const d = dets[bi]; used.add(bi); Object.assign(t, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, score: d.score, cls: d.cls, miss: 0, hits: t.hits + 1 }); if (!t.id && t.hits >= 3) t.id = nextId++; }
+      else t.miss++;
+    }
+    dets.forEach((d, i) => { if (!used.has(i)) tracks.push({ ...d, id: 0, miss: 0, hits: 1 }); }); // ID 는 3프레임 연속 검출 후 확정
+    tracks = tracks.filter(t => t.miss <= 6);
+  }
+
+  function pixelate(x, y, w, h) {
+    x = Math.max(0, x | 0); y = Math.max(0, y | 0); w = Math.min(view.width - x, w | 0); h = Math.min(view.height - y, h | 0);
+    if (w < 4 || h < 4) return;
+    const k = Math.max(4, Math.round(Math.min(w, h) / 6));
+    tmp.width = Math.max(1, (w / k) | 0); tmp.height = Math.max(1, (h / k) | 0);
+    tctx.imageSmoothingEnabled = true; tctx.drawImage(view, x, y, w, h, 0, 0, tmp.width, tmp.height);
+    vctx.imageSmoothingEnabled = false; vctx.drawImage(tmp, 0, 0, tmp.width, tmp.height, x, y, w, h); vctx.imageSmoothingEnabled = true;
+  }
+
+  function render() {
+    const sx = view.width / vid.videoWidth, sy = view.height / vid.videoHeight;
+    vctx.drawImage(vid, 0, 0, view.width, view.height);
+    const live = tracks.filter(t => t.id && t.miss <= 3);
+    if ($('#mask').checked)
+      for (const t of live) { const w = (t.x2 - t.x1) * sx, h = (t.y2 - t.y1) * sy; pixelate(t.x1 * sx + w * .12, t.y1 * sy + h * .4, w * .76, h * .64); }
+    vctx.lineWidth = 2; vctx.font = '600 13px Pretendard Variable, sans-serif';
+    for (const t of live) {
+      const c = COLOR[t.cls] || '#fff', x = t.x1 * sx, y = t.y1 * sy, w = (t.x2 - t.x1) * sx, h = (t.y2 - t.y1) * sy;
+      vctx.strokeStyle = c; vctx.globalAlpha = t.miss ? .45 : 1; vctx.strokeRect(x, y, w, h);
+      if ($('#ids').checked) {
+        const label = `#${t.id} ${t.cls} ${(t.score * 100).toFixed(0)}%`, tw = vctx.measureText(label).width + 10;
+        vctx.fillStyle = c; vctx.fillRect(x, y - 18, tw, 18); vctx.fillStyle = '#111'; vctx.fillText(label, x + 5, y - 5);
+      }
+      vctx.globalAlpha = 1;
+    }
+    $('#sCount').textContent = live.length;
+  }
+
+  async function step() {
+    if (busy || vid.readyState < 2 || !session) return;
+    busy = true;
+    try {
+      const { tensor, s, dx, dy } = letterbox();
+      const t0 = performance.now();
+      const out = await session.run({ images: tensor });
+      const ms = performance.now() - t0;
+      track(decode(out.output0, s, dx, dy, +$('#conf').value));
+      const now = performance.now(), fps = 1000 / (now - lastT); lastT = now;
+      fpsAvg = fpsAvg ? fpsAvg * .9 + fps * .1 : fps; msAvg = msAvg ? msAvg * .9 + ms * .1 : ms;
+      $('#sMs').textContent = msAvg.toFixed(0) + ' ms'; $('#sFps').textContent = fpsAvg.toFixed(1);
+    } finally { busy = false; }
+  }
+
+  function loop() { if (vid.readyState >= 2) { render(); step(); } requestAnimationFrame(loop); }
+
+  $('#play').onclick = () => { if (vid.paused) { vid.play(); $('#play').textContent = '일시정지'; } else { vid.pause(); $('#play').textContent = '재생'; } };
+  $('#conf').oninput = (e) => $('#confO').textContent = (+e.target.value).toFixed(2);
+  $('#sample').onclick = () => { vid.src = '../assets/video/blackbox-sample.mp4'; tracks = []; vid.play(); $('#srcName').textContent = '샘플: 야간 고속도로 12초 (번호판 사전 모자이크)'; $('#play').textContent = '일시정지'; };
+  $('#file').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    vid.src = URL.createObjectURL(f); tracks = []; nextId = 1; vid.play(); $('#play').textContent = '일시정지';
+    $('#srcName').textContent = `${f.name} — 이 브라우저 안에서만 처리됩니다`;
+  };
+  vid.addEventListener('loadedmetadata', () => { view.width = Math.min(1280, vid.videoWidth); view.height = Math.round(view.width * vid.videoHeight / vid.videoWidth); });
+  init();
+  </script>
+</body>
+</html>

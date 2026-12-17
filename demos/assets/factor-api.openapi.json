@@ -1,0 +1,561 @@
+{
+ "openapi": "3.0.4",
+ "info": {
+  "title": "Carbon Factors API",
+  "description": "IPCC 2006 기본 배출계수·GWP 조회와 고정연소 배출량 산정 API. 모든 산정 결과에 계산 과정(trace)을 함께 돌려줍니다.",
+  "version": "v1"
+ },
+ "servers": [
+  {
+   "url": "http://localhost:8080",
+   "description": "docker run -p 8080:8080 carbon-factors-api"
+  }
+ ],
+ "paths": {
+  "/api/v1/meta": {
+   "get": {
+    "tags": [
+     "CarbonFactors.Api"
+    ],
+    "summary": "데이터셋 버전·출처·지원 단위",
+    "operationId": "GetMeta",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MetaResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fuels": {
+   "get": {
+    "tags": [
+     "CarbonFactors.Api"
+    ],
+    "summary": "연료 검색 (코드·영문·한글명 부분 일치, 카테고리: liquid·solid·gas·biomass·waste)",
+    "operationId": "SearchFuels",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Fuel"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fuels/{code}": {
+   "get": {
+    "tags": [
+     "CarbonFactors.Api"
+    ],
+    "summary": "연료 1종의 NCV(TJ/Gg)와 CO2·CH4·N2O 배출계수(kg/TJ)",
+    "operationId": "GetFuel",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Fuel"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not Found",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProblemDetailsBody"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/gwp/{set}": {
+   "get": {
+    "tags": [
+     "CarbonFactors.Api"
+    ],
+    "summary": "GWP 세트 (AR4·AR5·AR6, 100년 기준)",
+    "operationId": "GetGwp",
+    "parameters": [
+     {
+      "name": "set",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GwpSet"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/units/convert": {
+   "get": {
+    "tags": [
+     "CarbonFactors.Api"
+    ],
+    "summary": "질량(g·kg·t·Gg·lb) / 에너지(MJ·GJ·TJ·kWh·MWh·GWh·Gcal·toe·MMBtu) 단위 변환",
+    "operationId": "ConvertUnit",
+    "parameters": [
+     {
+      "name": "value",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "number",
+       "format": "double"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConversionResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/calculate/combustion": {
+   "post": {
+    "tags": [
+     "CarbonFactors.Api"
+    ],
+    "summary": "고정연소 배출량 산정 (IPCC 2006 Tier 1)",
+    "description": "연료량(질량 또는 에너지 단위)으로 CO2·CH4·N2O와 CO2e를 계산합니다. 바이오매스 CO2는 CO2e 합계에서 제외하고 별도로 보고합니다.",
+    "operationId": "CalculateCombustion",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CombustionInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CombustionResult"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/calculate/combustion/batch": {
+   "post": {
+    "tags": [
+     "CarbonFactors.Api"
+    ],
+    "summary": "여러 연료를 한 번에 산정 (최대 100건) — 합계 포함",
+    "operationId": "CalculateCombustionBatch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CombustionInput"
+        }
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BatchResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "BatchResponse": {
+    "required": [
+     "items"
+    ],
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/CombustionResult"
+      }
+     },
+     "totalCo2eTonnes": {
+      "type": "number",
+      "format": "double"
+     }
+    }
+   },
+   "CombustionInput": {
+    "required": [
+     "fuel",
+     "amount",
+     "unit"
+    ],
+    "type": "object",
+    "properties": {
+     "fuel": {
+      "type": "string"
+     },
+     "amount": {
+      "type": "number",
+      "format": "double"
+     },
+     "unit": {
+      "type": "string"
+     },
+     "gwp": {
+      "type": "string",
+      "default": "AR6"
+     }
+    }
+   },
+   "CombustionResult": {
+    "required": [
+     "fuel",
+     "gwpSet",
+     "energyTj",
+     "gases",
+     "totalCo2eKg",
+     "totalCo2eTonnes",
+     "biogenicCo2Kg",
+     "trace"
+    ],
+    "type": "object",
+    "properties": {
+     "fuel": {
+      "type": "string"
+     },
+     "gwpSet": {
+      "type": "string"
+     },
+     "energyTj": {
+      "type": "number",
+      "format": "double"
+     },
+     "gases": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/GasAmount"
+      }
+     },
+     "totalCo2eKg": {
+      "type": "number",
+      "format": "double"
+     },
+     "totalCo2eTonnes": {
+      "type": "number",
+      "format": "double"
+     },
+     "biogenicCo2Kg": {
+      "type": "number",
+      "format": "double"
+     },
+     "trace": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "ConversionResponse": {
+    "required": [
+     "value",
+     "from",
+     "result",
+     "to"
+    ],
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "number",
+      "format": "double"
+     },
+     "from": {
+      "type": "string"
+     },
+     "result": {
+      "type": "number",
+      "format": "double"
+     },
+     "to": {
+      "type": "string"
+     }
+    }
+   },
+   "Fuel": {
+    "required": [
+     "code",
+     "name",
+     "nameKo",
+     "category",
+     "ncv",
+     "co2",
+     "ch4",
+     "n2o",
+     "biogenic"
+    ],
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "nameKo": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "ncv": {
+      "type": "number",
+      "format": "double"
+     },
+     "co2": {
+      "type": "number",
+      "format": "double"
+     },
+     "ch4": {
+      "type": "number",
+      "format": "double"
+     },
+     "n2o": {
+      "type": "number",
+      "format": "double"
+     },
+     "biogenic": {
+      "type": "boolean"
+     }
+    }
+   },
+   "GasAmount": {
+    "required": [
+     "gas",
+     "emissionFactorKgPerTj",
+     "kg",
+     "gwp",
+     "co2eKg"
+    ],
+    "type": "object",
+    "properties": {
+     "gas": {
+      "type": "string"
+     },
+     "emissionFactorKgPerTj": {
+      "type": "number",
+      "format": "double"
+     },
+     "kg": {
+      "type": "number",
+      "format": "double"
+     },
+     "gwp": {
+      "type": "number",
+      "format": "double"
+     },
+     "co2eKg": {
+      "type": "number",
+      "format": "double"
+     }
+    }
+   },
+   "GwpSet": {
+    "required": [
+     "id",
+     "values"
+    ],
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "values": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "number",
+       "format": "double"
+      }
+     }
+    }
+   },
+   "MetaResponse": {
+    "required": [
+     "version",
+     "sources",
+     "fuelCount",
+     "gwpSets",
+     "units"
+    ],
+    "type": "object",
+    "properties": {
+     "version": {
+      "type": "string"
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Source"
+      }
+     },
+     "fuelCount": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "gwpSets": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "units": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "ProblemDetailsBody": {
+    "required": [
+     "title",
+     "detail"
+    ],
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "detail": {
+      "type": "string"
+     }
+    }
+   },
+   "Source": {
+    "required": [
+     "id",
+     "title",
+     "tables",
+     "url"
+    ],
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "tables": {
+      "type": "string",
+      "nullable": true
+     },
+     "url": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "tags": [
+  {
+   "name": "CarbonFactors.Api"
+  }
+ ]
+}

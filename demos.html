@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="브라우저에서 바로 동작하는 탄소 산정 계산기 3종과 블랙박스 인식 결과 영상" />
+  <meta name="description" content="브라우저에서 바로 실행되는 차량 검출·로컬 AI 문서 Q&A·탄소 산정 계산기·API 문서 데모" />
   <meta name="theme-color" content="#02101a" />
   <meta property="og:title" content="Live Demos | Han Seungho" />
-  <meta property="og:description" content="브라우저에서 바로 동작하는 탄소 산정 계산기 3종과 블랙박스 인식 결과 영상" />
+  <meta property="og:description" content="브라우저에서 바로 실행되는 차량 검출·로컬 AI 문서 Q&A·탄소 산정 계산기·API 문서 데모" />
   <meta property="og:image" content="assets/shots/dashboard.webp" />
   <title>Live Demos | Han Seungho</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%235ff2e6'/%3E%3C/svg%3E" />
@@ -38,12 +38,27 @@
       <div class="container">
         <p class="eyebrow reveal">Live Demos</p>
         <h1 class="reveal">라이브 데모</h1>
-        <p class="reveal d1">OCF·CBAM·PCF 산정을 직접 계산해 볼 수 있는 <strong>계산기 3종</strong>과, 블랙박스 위반 탐지 프로젝트의 <strong>인식 결과 영상</strong>입니다. 계산기는 개인 포트폴리오용으로 새로 디자인한 UI에 공개 문헌 수준의 예시 계수를 썼고, 사업장·제품·수치는 모두 가상 데이터입니다.</p>
+        <p class="reveal d1">브라우저에서 바로 실행되는 데모입니다. <strong>블랙박스 차량 검출</strong>과 <strong>문서 Q&amp;A</strong>는 모델까지 브라우저 안에서 돌아가 영상·문서가 기기 밖으로 나가지 않고, <strong>탄소 산정 계산기 3종</strong>은 공개 문헌 수준의 예시 계수와 가상 데이터로 만들었습니다. API는 Docker로 띄우면 문서 화면에서 바로 호출할 수 있습니다.</p>
       </div>
     </section>
     <section class="section" style="padding-top:50px">
       <div class="container">
         <div class="demo-list">
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="blackbox-live" data-demo="demos/blackbox-live.html" data-title="blackbox guard — 브라우저 실시간 차량 검출">
+            <div class="pic"><img src="assets/shots/demo-blackbox-live.webp" alt="blackbox guard 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>blackbox guard <small>YOLO11 · WebGPU</small></h3><p>브라우저 안에서 YOLO11을 돌려 차량을 검출·추적하고 번호판 추정 영역을 자동 모자이크 — 내 영상을 올려도 서버로 전송되지 않음</p><p class="feat">WebGPU/WASM 자동 선택 · 추론 시간·FPS · 신뢰도 조절</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="doc-qa" data-demo="demos/doc-qa.html" data-title="private.rag — 브라우저 로컬 문서 Q&A">
+            <div class="pic"><img src="assets/shots/demo-doc-qa.webp" alt="private.rag 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>private.rag <small>Local RAG · WebLLM</small></h3><p>PDF를 올리면 브라우저 안에서 임베딩·검색하고 로컬 LLM이 근거 번호와 함께 답하는 문서 Q&A — 문서가 기기 밖으로 나가지 않음</p><p class="feat">근거 문단 하이라이트 · 문서 밖 질문 차단 · 모델 선택</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="factor-api" data-demo="demos/factor-api.html" data-title="Carbon Factors API — OpenAPI 문서">
+            <div class="pic"><img src="assets/shots/demo-factor-api.webp" alt="Carbon Factors API 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>Carbon Factors API <small>.NET 9 · OpenAPI</small></h3><p>IPCC 2006 배출계수·GWP 조회와 고정연소 산정 API 문서 — Docker로 띄우면 이 화면에서 바로 호출</p><p class="feat">엔드포인트 7개 · 요청/응답 예시 · 스키마</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
           <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="ocf" data-demo="demos/ocf.html" data-title="scope.lab — 조직 온실가스 인벤토리 계산기">
             <div class="pic"><img src="assets/shots/demo-ocf.webp" alt="scope.lab 데모 화면" loading="lazy" decoding="async" /></div>
             <div><h3>scope.lab <small>OCF · Scope 1·2·3</small></h3><p>활동 데이터를 넣으면 순발열량·가스별 계수·GWP로 조직 배출량을 계산하고 Scope·카테고리·월별로 분해</p><p class="feat">사업장 프리셋 · AR5/AR6 전환 · 계산 과정 추적 · CSV</p></div>
@@ -52,11 +67,6 @@
           <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="cbam-calc" data-demo="demos/cbam-calc.html" data-title="border.ledger — CBAM 내재배출량 & 인증서 비용">
             <div class="pic"><img src="assets/shots/demo-cbam-calc.webp" alt="border.ledger 데모 화면" loading="lazy" decoding="async" /></div>
             <div><h3>border.ledger <small>CBAM · SEE · Cost</small></h3><p>공정 연료·전력·전구물질로 제품 단위 내재배출량(SEE)을 구하고, 무상할당 폐지 일정에 따른 CBAM 인증서 비용을 추정</p><p class="feat">워터폴 분해 · ETS 가격 슬라이더 · 연도별 비용 전망</p></div>
-            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
-          </div>
-          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="blackbox" data-demo="demos/blackbox.html" data-title="blackbox guard — 차선·차량 인식 결과">
-            <div class="pic"><img src="assets/shots/demo-blackbox.webp" alt="blackbox guard 데모 화면" loading="lazy" decoding="async" /></div>
-            <div><h3>blackbox guard <small>YOLO11 · Lane</small></h3><p>직접 촬영한 야간 주행 영상에서 차선(실선/점선)과 차량을 실시간 인식·추적한 결과 화면 — 번호판은 모두 모자이크</p><p class="feat">차량 추적 ID · 실선 침범 표시 · 배속 조절</p></div>
             <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
           </div>
           <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="pcf" data-demo="demos/pcf.html" data-title="footprint.studio — 제품 탄소발자국 what-if">

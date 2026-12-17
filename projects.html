@@ -205,16 +205,16 @@
               <div class="tags"><span>AI</span><span>Vision</span><span>Android</span></div>
               <h3>블랙박스 교통법규 위반 탐지 · 신고 자료 생성기</h3>
               <p>블랙박스 영상에서 위반 후보를 자동으로 찾아 앞뒤 2초 클립, 번호판 확대 사진, 신고 문안까지 만들어 주는 개인 프로젝트. PC · PWA · 안드로이드 앱에서 같은 엔진이 돕니다.</p>
-              <div class="actions"><a class="link-u" href="demos.html#demo-blackbox">인식 결과 영상 →</a></div>
+              <div class="actions"><a class="link-u" href="demos.html#demo-blackbox-live">브라우저에서 실행해 보기 →</a></div>
               <details class="more"><summary>자세히 보기</summary><div class="inner">
                 <h4>Role</h4><ul><li>기획 · 설계 · 구현 (개인 프로젝트)</li></ul>
-                <h4>Highlights</h4><ul><li>YOLO11n + ByteTrack 차량 추적, <strong>실선·점선 · 백색·황색 차선 판별</strong>로 실선 · 중앙선 침범 탐지</li><li>야간 방향지시등 점멸과 전조/후미등 전환으로 <strong>방향지시등 미점등 차로 변경 · 불법 유턴</strong> 판정 — 야간 영상 5개 · 차량 274대에서 오탐 0</li><li>번호판 OCR(PaddleOCR → ONNX)은 최적 프레임 선택과 단계별 재시도로 8/8 프레임 인식</li><li>사진용 프레임 추출 <strong>4.5배</strong>(10.5s → 2.3s), 밝기 계산 <strong>13배</strong>(6.6ms → 0.5ms) 가속</li><li>Chaquopy로 Python 엔진을 <strong>안드로이드 앱에 그대로 탑재</strong>, MediaCodec · Media3로 클립 생성</li><li>pytest 약 2,100 케이스(파라미터화 포함), 라벨링 도구와 재현율 · 정밀도 평가 스크립트</li></ul>
+                <h4>Highlights</h4><ul><li>YOLO11n + ByteTrack 차량 추적, <strong>실선·점선 · 백색·황색 차선 판별</strong>로 실선 · 중앙선 침범 탐지</li><li>야간 방향지시등 점멸과 전조/후미등 전환으로 <strong>방향지시등 미점등 차로 변경 · 불법 유턴</strong> 판정 — 야간 영상 5개 · 차량 274대에서 오탐 0</li><li>번호판 OCR(PaddleOCR → ONNX)은 최적 프레임 선택과 단계별 재시도로 8/8 프레임 인식</li><li>사진용 프레임 추출 <strong>4.5배</strong>(10.5s → 2.3s), 밝기 계산 <strong>13배</strong>(6.6ms → 0.5ms) 가속</li><li>Chaquopy로 Python 엔진을 <strong>안드로이드 앱에 그대로 탑재</strong>, MediaCodec · Media3로 클립 생성</li><li><strong>웹 데모</strong> — 같은 YOLO11n ONNX 모델을 ONNX Runtime Web(WebGPU 30ms/프레임, WASM 대체)으로 브라우저에서 실행, IoU 추적·번호판 영역 자동 모자이크</li><li>pytest 약 2,100 케이스(파라미터화 포함), 라벨링 도구와 재현율 · 정밀도 평가 스크립트</li></ul>
                 <h4>Stack</h4><div class="chips"><span>Python</span><span>YOLO11</span><span>ByteTrack</span><span>OpenCV</span><span>PaddleOCR · ONNX</span><span>Kotlin</span><span>Chaquopy</span><span>PWA</span><span>pytest</span></div>
               </div></details>
             </div>
           </article>
           <article class="card glass reveal" data-tags="frontend backend">
-            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 24l4-12h36l4 12"/><path d="M10 24c0 4 4 6 7 6s7-2 7-6c0 4 4 6 8 6s8-2 8-6c0 4 4 6 7 6s7-2 7-6"/><path d="M14 30v24h36V30"/><rect x="20" y="38" width="10" height="16"/><rect x="36" y="38" width="10" height="8" stroke-dasharray="3 2"/></svg><span class="no">09</span></div>
+            <div class="thumb"><img src="assets/shots/shop-base.webp" alt="shop-base 데모 쇼핑몰 화면" loading="lazy" decoding="async" /><span class="no">09</span></div>
             <div class="body">
               <div class="tags"><span>Full-Stack</span><span>Commerce</span></div>
               <h3>shop-base — 소상공인 쇼핑몰 템플릿 & 페이지 빌더</h3>
@@ -222,13 +222,41 @@
               
               <details class="more"><summary>자세히 보기</summary><div class="inner">
                 <h4>Role</h4><ul><li>기획 · 설계 · 구현 (개인 프로젝트)</li></ul>
-                <h4>Highlights</h4><ul><li>상품 · 장바구니(비회원 → 로그인 병합) · 주문 · 취소/반품 · 리뷰, <strong>상태 머신 기반 주문 · 배송</strong> 일괄 처리</li><li><strong>드래그 앤 드롭 페이지 빌더</strong> — zod로 검증하는 JSON 섹션, PC/모바일 개별 노출, 예약 발행 · 미리보기 · 버전 롤백</li><li>행동 기반 관심사 + 유사 상품 + 함께 본/산 상품을 섞은 <strong>하이브리드 추천</strong>(6시간 배치)</li><li>서버 측 가격 재계산, 조건부 재고 차감, IDOR 검사, nonce CSP, 로그인 시도 잠금, 개인정보 <strong>AES-256-GCM</strong> 암호화</li><li>개인정보보호법 · 전자상거래법 대응 — 동의 분리, 보관 기한 경과 시 자동 파기</li><li>패션 · 뷰티 · 의원 · 베이커리 · 펫 <strong>5개 업종 프리셋</strong>, Prisma 22개 모델 · 27개 화면</li></ul>
-                <h4>Stack</h4><div class="chips"><span>Next.js 16</span><span>React 19</span><span>TypeScript</span><span>Prisma</span><span>SQLite</span><span>Tailwind 4</span><span>zod</span></div>
+                <h4>Highlights</h4><ul><li>상품 · 장바구니(비회원 → 로그인 병합) · 주문 · 취소/반품 · 리뷰, <strong>상태 머신 기반 주문 · 배송</strong> 일괄 처리</li><li><strong>드래그 앤 드롭 페이지 빌더</strong> — zod로 검증하는 JSON 섹션, PC/모바일 개별 노출, 예약 발행 · 미리보기 · 버전 롤백</li><li>행동 기반 관심사 + 유사 상품 + 함께 본/산 상품을 섞은 <strong>하이브리드 추천</strong>(6시간 배치)</li><li>서버 측 가격 재계산, 조건부 재고 차감, IDOR 검사, nonce CSP, 로그인 시도 잠금, 개인정보 <strong>AES-256-GCM</strong> 암호화</li><li>개인정보보호법 · 전자상거래법 대응 — 동의 분리, 보관 기한 경과 시 자동 파기</li><li>패션 · 뷰티 · 의원 · 베이커리 · 펫 <strong>5개 업종 프리셋</strong>, Prisma 22개 모델 · 27개 화면</li><li><strong>Playwright E2E 17건</strong>(PC·모바일 · 주문 흐름 · 권한 · 보안 헤더 · 로그인 잠금)과 GitHub Actions CI — 전용 DB·빌드로 개발 환경과 분리</li></ul>
+                <h4>Stack</h4><div class="chips"><span>Next.js 16</span><span>React 19</span><span>TypeScript</span><span>Prisma</span><span>SQLite</span><span>Tailwind 4</span><span>zod</span><span>Playwright</span></div>
+              </div></details>
+            </div>
+          </article>
+          <article class="card glass reveal" data-tags="backend">
+            <div class="thumb"><img src="assets/shots/demo-factor-api.webp" alt="Carbon Factors API 문서 화면" loading="lazy" decoding="async" /><span class="no">10</span></div>
+            <div class="body">
+              <div class="tags"><span>Backend</span><span>API</span></div>
+              <h3>Carbon Factors API — 배출계수 조회 · 산정 API</h3>
+              <p>IPCC 2006 기본 배출계수와 GWP(AR4·AR5·AR6)를 조회하고, 연료 사용량으로 고정연소 배출량을 계산 과정(trace)과 함께 돌려주는 .NET 9 Minimal API.</p>
+              <div class="actions"><a class="link-u" href="https://github.com/wnmsoso9633-gif/carbon-factors-api" target="_blank" rel="noreferrer">GitHub 저장소 ↗</a><a class="link-u" href="demos.html#demo-factor-api">API 문서 →</a></div>
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>설계 · 구현 · 테스트 · 배포 구성 (개인 프로젝트)</li></ul>
+                <h4>Highlights</h4><ul><li>도메인(Core)을 프레임워크와 분리한 <strong>순수 함수 산정기</strong> — <code>decimal</code> 연산, 같은 입력이면 같은 결과와 같은 trace</li><li>연료 20종 · GWP 3세트를 내장 JSON으로 관리, 로드 시 중복 코드·비정상 계수 거부</li><li><strong>RFC 7807 ProblemDetails</strong> 오류 응답, OpenAPI + Scalar 문서, 출력 캐시, IP별 속도 제한, 출처 제한 CORS</li><li><strong>xUnit 42건</strong> — 손계산 골든 값, GWP·R-410A 혼합비 검증, WebApplicationFactory 통합 시험</li><li>테스트를 통과해야 이미지가 만들어지는 Dockerfile, GitHub Actions로 빌드(경고=오류) → 테스트 → 컨테이너 스모크 테스트</li></ul>
+                <h4>Stack</h4><div class="chips"><span>.NET 9</span><span>Minimal API</span><span>xUnit</span><span>OpenAPI</span><span>Docker</span><span>GitHub Actions</span></div>
               </div></details>
             </div>
           </article>
           <article class="card glass reveal" data-tags="ai">
-            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="8" y="12" width="48" height="40" rx="4"/><rect x="18" y="22" width="14" height="16" stroke-dasharray="3 2"/><rect x="36" y="28" width="12" height="12" stroke-dasharray="3 2"/><path d="M18 20h8M36 26h8"/></svg><span class="no">10</span></div>
+            <div class="thumb"><img src="assets/shots/demo-doc-qa.webp" alt="private.rag 문서 Q&A 화면" loading="lazy" decoding="async" /><span class="no">11</span></div>
+            <div class="body">
+              <div class="tags"><span>AI</span><span>Local LLM</span></div>
+              <h3>private.rag — 브라우저 안에서 도는 로컬 AI 문서 Q&A</h3>
+              <p>문서를 서버로 보내지 않고, 브라우저 안에서 임베딩 검색(RAG)과 로컬 LLM 답변까지 처리하는 문서 질의응답. 데이터가 밖으로 나가지 않는 AI를 누구나 바로 써 볼 수 있게 만들었습니다.</p>
+              <div class="actions"><a class="link-u" href="demos.html#demo-doc-qa">직접 써 보기 →</a></div>
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>설계 및 구현 (개인 프로젝트)</li></ul>
+                <h4>Highlights</h4><ul><li>PDF·TXT·MD 파싱(pdf.js) → 제목·문장 경계 기준 분할 → <strong>multilingual-e5 임베딩</strong>(transformers.js) → 코사인 검색</li><li><strong>WebLLM</strong>(Qwen2.5 1.5B/0.5B, WebGPU)으로 근거 번호를 붙여 스트리밍 답변, GPU 셰이더 워밍업으로 첫 응답 지연 제거</li><li><strong>환각 가드</strong> — 유사도 0.81 미만이면 모델 호출 없이 차단, 모델이 거절해도 가까운 문단이 있으면 추출형 답으로 대체, 근거 문단 항상 표시</li><li>샘플 7문항 측정: 문서 밖 질문 2/2 차단, 답변 가능한 5문항 중 3 정답 · 1 부분 · 1 오답 — 작은 모델의 한계를 화면에 그대로 안내</li><li>WebGPU가 없으면 검색 전용 모드로 자동 전환, 모델은 IndexedDB 캐시로 재방문 시 즉시 로드</li></ul>
+                <h4>Stack</h4><div class="chips"><span>WebLLM</span><span>WebGPU</span><span>transformers.js</span><span>RAG</span><span>pdf.js</span></div>
+              </div></details>
+            </div>
+          </article>
+          <article class="card glass reveal" data-tags="ai">
+            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="8" y="12" width="48" height="40" rx="4"/><rect x="18" y="22" width="14" height="16" stroke-dasharray="3 2"/><rect x="36" y="28" width="12" height="12" stroke-dasharray="3 2"/><path d="M18 20h8M36 26h8"/></svg><span class="no">12</span></div>
             <div class="body">
               <div class="tags"><span>AI</span><span>Vision</span></div>
               <h3>YOLO 객체 검출 · 추적</h3>

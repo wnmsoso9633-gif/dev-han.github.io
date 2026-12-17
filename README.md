@@ -74,8 +74,10 @@ ERP·MES·IoT에서 들어오는 데이터를 하나의 기준으로 정리하�
 | **OCF · CBAM · PCF 계산기 3종** | 조직 배출량(Scope 1·2·3), CBAM 내재배출량·인증서 비용, 제품 탄소발자국 what-if를 브라우저에서 직접 계산 | [OCF](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/ocf.html) · [CBAM](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/cbam-calc.html) · [PCF](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/pcf.html) |
 | **멀티 테넌트 DB 스키마 동기화** | 고객사별 DB의 스키마 diff → 의존성 안전 순서의 DDL 실행 계획, 원복 스크립트·백업, 신규 고객 DB 자동 구성 (C# .NET 8 · MySQL) | — |
 | **로컬 LLM 항목 매칭** | Ollama로 데이터를 외부로 보내지 않고 항목 간 유사도를 분석 | — |
-| **블랙박스 위반 탐지 · 신고 자료 생성기** | YOLO11 + ByteTrack 추적, 차선·등화 규칙으로 위반 후보 탐지, 번호판 OCR, 클립·사진·신고 문안 생성 (PC · PWA · Android) | 비공개 |
-| **shop-base 쇼핑몰 템플릿** | Next.js 16 · Prisma 풀스택 커머스, 드래그 앤 드롭 페이지 빌더, 하이브리드 추천, 보안·개인정보 대응 | 비공개 |
+| **Carbon Factors API** | IPCC 2006 배출계수·GWP 조회와 고정연소 산정 .NET 9 Minimal API — trace, ProblemDetails, xUnit 42건, Docker, CI | [GitHub](https://github.com/wnmsoso9633-gif/carbon-factors-api) · [문서](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/factor-api.html) |
+| **private.rag** | 브라우저 안에서 임베딩 검색 + 로컬 LLM(WebLLM)으로 답하는 문서 Q&A — 문서가 기기 밖으로 나가지 않음, 문서 밖 질문 차단 | [데모](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/doc-qa.html) |
+| **블랙박스 위반 탐지 · 신고 자료 생성기** | YOLO11 + ByteTrack 추적, 차선·등화 규칙으로 위반 후보 탐지, 번호판 OCR, 클립·사진·신고 문안 생성 (PC · PWA · Android), 브라우저 실시간 검출 데모 | [데모](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/blackbox-live.html) |
+| **shop-base 쇼핑몰 템플릿** | Next.js 16 · Prisma 풀스택 커머스, 드래그 앤 드롭 페이지 빌더, 하이브리드 추천, 보안·개인정보 대응, Playwright E2E 17건 + CI | 비공개 |
 | **YOLO 객체 추적** | 영상 속 객체를 검출하고 추적하는 실습 | [저장소](https://github.com/wnmsoso9633-gif/yolo-object-tracking) |
 
 <sub>데모와 화면의 회사·프로젝트 이름과 수치는 모두 일반화한 예시 데이터입니다.</sub>
@@ -86,7 +88,7 @@ ERP·MES·IoT에서 들어오는 데이터를 하나의 기준으로 정리하�
 
 - 배경은 **Three.js(WebGL)** 로 실시간 렌더링하는 심해 씬입니다 — 셰이더로 만든 생물발광 해파리, 인스턴스 물고기 떼(boids), 해양 설광, 수면 광선, 해저 지형, 블룸 후처리.
 - 스크롤하면 카메라가 해저까지 내려가고, 마우스를 움직이면 발광 플랑크톤이, 클릭하면 충격파가 생깁니다. <kbd>F</kbd> 키로 먹이를 주고, <kbd>W</kbd> 키로 고래를 부르면 화면 속 물고기를 쫓아가 모두 잡아먹습니다(잠시 뒤 물고기가 다시 돌아옵니다).
-- `demos/` 폴더의 탄소 산정 계산기 3종(OCF · CBAM · PCF, 의존성 없는 Vanilla JS + SVG 차트)은 가상 데이터로 브라우저에서 바로 동작하고, 블랙박스 인식 결과 영상은 번호판을 모자이크 처리했습니다.
+- `demos/` 폴더의 데모는 모두 브라우저에서 바로 동작합니다. 차량 검출(ONNX Runtime Web)과 문서 Q&A(WebLLM·transformers.js)는 모델까지 브라우저 안에서 실행되고, 탄소 산정 계산기 3종은 의존성 없는 Vanilla JS + SVG 차트입니다. 영상 샘플은 번호판을 모자이크 처리했습니다.
 - `assets/shots/` 의 CarbonHub 화면은 로컬에서 실행한 최신 빌드를 캡처한 것입니다.
 
 ### Contact

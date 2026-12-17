@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>private.rag · 브라우저 안에서 도는 문서 Q&amp;A (Demo)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="assets/lab.css" />
+  <style>
+    :root { --a: #a78bfa; --a2: #5eead4; --a3: #38bdf8; }
+    .lab-brand i { color: #160c2b; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 18px 24px 28px; display: grid; grid-template-columns: 340px 1fr 340px; gap: 16px; }
+    @media (max-width: 1100px) { .wrap { grid-template-columns: 1fr; padding: 12px; } }
+    .step { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; font-size: 12.5px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+    .step:last-child { border: 0; }
+    .step .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line2); justify-self: center; }
+    .step.run .dot { background: var(--a4); animation: pulse 1s infinite; } .step.ok .dot { background: var(--a2); } .step.err .dot { background: var(--a5); }
+    .step small { color: var(--muted); font-variant-numeric: tabular-nums; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    .prog { height: 4px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 8px; }
+    .prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--a), var(--a2)); transition: width .25s; }
+    .drop { border: 1.5px dashed var(--line2); border-radius: 12px; padding: 16px; text-align: center; font-size: 12.5px; color: var(--sub); cursor: pointer; position: relative; }
+    .drop:hover, .drop.over { border-color: var(--a); color: var(--ink); }
+    .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .chat { display: flex; flex-direction: column; min-height: 560px; }
+    .msgs { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 2px 12px; max-height: 62vh; }
+    .msg { padding: 11px 14px; border-radius: 12px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; max-width: 92%; }
+    .msg.q { align-self: flex-end; background: rgba(167,139,250,.16); border: 1px solid rgba(167,139,250,.3); }
+    .msg.a { align-self: flex-start; background: var(--panel2); border: 1px solid var(--line); }
+    .msg.a sup { color: var(--a2); font-weight: 700; cursor: pointer; }
+    .msg .meta { display: block; font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .ask { display: flex; gap: 8px; margin-top: 8px; }
+    .ask textarea { flex: 1; resize: none; height: 46px; }
+    .sugs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .sugs button { font-size: 11.5px; }
+    .src { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 12px; line-height: 1.6; color: var(--sub); margin-bottom: 8px; }
+    .src b { color: var(--a2); } .src.hl { border-color: var(--a2); background: rgba(94,234,212,.06); }
+    .src .sc { float: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="lab-top">
+    <div class="lab-brand"><i>R</i>private.rag <small>문서를 서버로 보내지 않는 로컬 AI 문서 Q&amp;A — 임베딩 검색 + 브라우저 LLM</small></div>
+    <span class="badge hot">WebGPU</span><span class="badge">문서·질문 모두 이 기기 안에서만 처리</span>
+  </header>
+  <main class="wrap">
+    <aside class="col">
+      <section class="pane">
+        <h2>1. 문서</h2>
+        <p class="hint">PDF · TXT · MD 를 올리거나 샘플 문서로 시작하세요.</p>
+        <label class="drop" id="drop">파일을 끌어 놓거나 클릭해서 선택<input type="file" id="file" accept=".pdf,.txt,.md,text/plain,application/pdf" /></label>
+        <div class="btns" style="margin-top:10px"><button class="b" id="useSample">샘플 문서 (API 안내서)</button></div>
+        <p class="note" id="docInfo" style="margin-top:8px"></p>
+      </section>
+      <section class="pane">
+        <h2>2. 모델</h2>
+        <label class="f" style="margin-top:8px">답변 모델 (WebLLM)
+          <select class="in" id="model">
+            <option value="Qwen2.5-1.5B-Instruct">Qwen2.5 1.5B — 권장 (~1.1GB)</option>
+            <option value="Qwen2.5-0.5B-Instruct">Qwen2.5 0.5B — 저사양용, 정확도 낮음 (~0.4GB)</option>
+          </select></label>
+        <div class="btns" style="margin-top:10px"><button class="b pri" id="load">모델 불러오기</button></div>
+        <div class="prog"><i id="bar"></i></div>
+        <p class="note" id="loadInfo" style="margin-top:6px">처음 한 번만 내려받고 이후에는 브라우저 캐시에서 불러옵니다.</p>
+      </section>
+      <section class="pane">
+        <h2>진행 상태</h2>
+        <div id="steps" style="margin-top:6px">
+          <div class="step" data-k="embed"><i class="dot"></i><span>임베딩 모델 (multilingual-e5-small)</span><small></small></div>
+          <div class="step" data-k="index"><i class="dot"></i><span>문서 분할 · 벡터 색인</span><small></small></div>
+          <div class="step" data-k="llm"><i class="dot"></i><span>답변 모델 (WebGPU)</span><small></small></div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="pane chat">
+      <h2>3. 질문하기</h2>
+      <div class="msgs" id="msgs">
+        <div class="msg a">문서를 불러온 뒤 질문해 보세요. 답변은 문서에서 찾은 근거 문단만 보고 만들며, 근거 번호를 [1]처럼 표시합니다.<span class="meta">브라우저에서 도는 작은 모델(1.5B)이라 틀릴 수 있습니다 — 오른쪽 근거 문단으로 꼭 확인하세요. 문서와 무관한 질문은 모델에 넘기지 않고 차단합니다. WebGPU가 없는 브라우저에서는 근거 검색까지만 동작합니다.</span></div>
+      </div>
+      <div class="sugs" id="sugs"></div>
+      <div class="ask">
+        <textarea class="in" id="q" placeholder="예: 경유 1,000톤을 AR6 기준으로 계산하면 얼마인가요?" disabled></textarea>
+        <button class="b pri" id="send" disabled>질문</button>
+      </div>
+    </section>
+
+    <aside class="col">
+      <section class="pane">
+        <h2>근거 문단</h2>
+        <p class="hint">질문과 의미가 가까운 문단 (코사인 유사도)</p>
+        <div id="sources"><p class="note">아직 검색한 질문이 없습니다.</p></div>
+      </section>
+      <p class="note">임베딩: Xenova/multilingual-e5-small (transformers.js) · 답변: Qwen2.5 Instruct (WebLLM, MLC) · PDF: pdf.js. 모델 파일만 CDN에서 내려받으며, 문서 내용과 질문은 네트워크로 나가지 않습니다.</p>
+    </aside>
+  </main>
+
+  <script type="module">
+  import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/+esm';
+  env.allowLocalModels = false;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const RELEVANCE_MIN = 0.81; // multilingual-e5 코사인 유사도 — 이보다 낮으면 문서 밖 질문일 가능성이 큼
+  let embedder = null, engine = null, chunks = [], vecs = [], docName = '', busy = false;
+
+  function stepState(k, state, text = '') { const el = document.querySelector(`.step[data-k="${k}"]`); el.className = 'step ' + state; el.querySelector('small').textContent = text; }
+
+  async function getEmbedder() {
+    if (embedder) return embedder;
+    stepState('embed', 'run', '내려받는 중');
+    const t0 = performance.now();
+    embedder = await pipeline('feature-extraction', 'Xenova/multilingual-e5-small', { dtype: 'q8' });
+    stepState('embed', 'ok', `${((performance.now() - t0) / 1000).toFixed(1)}s`);
+    return embedder;
+  }
+
+  async function embed(texts, prefix) {
+    const e = await getEmbedder();
+    const out = await e(texts.map((t) => prefix + t), { pooling: 'mean', normalize: true });
+    return out.tolist();
+  }
+
+  // 문장 단위로 모아 ~360자 문단을 만들고, 앞 문단의 마지막 문장 하나를 겹쳐 문맥을 잇는다
+  function chunk(pages) {
+    const res = [];
+    for (const { page, text } of pages) {
+      const sents = text.replace(/\r/g, '').split(/\n{2,}|\n(?=#)|(?<=[.!?。]|[다요]\.)\s+/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      let buf = [], len = 0;
+      for (const st of sents) {
+        if (st.startsWith('#') && buf.length) { res.push({ page, text: buf.join(' ') }); buf = []; len = 0; }
+        else if (len + st.length > 360 && buf.length) { res.push({ page, text: buf.join(' ') }); const last = buf[buf.length - 1]; buf = last.length < 160 && !last.startsWith('#') ? [last] : []; len = buf.join(' ').length; }
+        buf.push(st); len += st.length + 1;
+      }
+      if (buf.length) res.push({ page, text: buf.join(' ') });
+    }
+    return res;
+  }
+
+  async function readPdf(file) {
+    const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4/+esm');
+    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4/build/pdf.worker.min.mjs';
+    const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+    const pages = [];
+    for (let i = 1; i <= Math.min(doc.numPages, 200); i++) {
+      const c = await (await doc.getPage(i)).getTextContent();
+      pages.push({ page: i, text: c.items.map((it) => it.str + (it.hasEOL ? '\n' : ' ')).join('') });
+    }
+    return pages;
+  }
+
+  async function indexDoc(name, pages) {
+    docName = name; chunks = chunk(pages); vecs = [];
+    stepState('index', 'run', `${chunks.length}개 문단`);
+    const t0 = performance.now();
+    for (let i = 0; i < chunks.length; i += 16) {
+      vecs.push(...await embed(chunks.slice(i, i + 16).map((c) => c.text), 'passage: '));
+      stepState('index', 'run', `${Math.min(i + 16, chunks.length)}/${chunks.length}`);
+    }
+    stepState('index', 'ok', `${chunks.length}개 · ${((performance.now() - t0) / 1000).toFixed(1)}s`);
+    $('#docInfo').textContent = `${name} — ${pages.length}쪽, ${chunks.length}개 문단 색인 완료`;
+    $('#q').disabled = false; $('#send').disabled = false;
+    const sug = name.includes('sample') ? ['경유 1,000톤을 AR6로 계산하면?', '바이오매스 CO2는 어떻게 처리해?', 'R-410A의 AR6 GWP는?', '요청 제한은 몇 번이야?'] : ['이 문서의 핵심 내용을 요약해 줘', '중요한 숫자나 기준을 알려 줘'];
+    $('#sugs').innerHTML = sug.map((s) => `<button class="b ghost">${s}</button>`).join('');
+    $('#sugs').querySelectorAll('button').forEach((b) => b.onclick = () => { $('#q').value = b.textContent; ask(); });
+  }
+
+  function search(qv, k = 3) {
+    return vecs.map((v, i) => ({ i, s: v.reduce((a, x, j) => a + x * qv[j], 0) })).sort((a, b) => b.s - a.s).slice(0, k);
+  }
+
+  function showSources(hits) {
+    $('#sources').innerHTML = hits.map((h, n) => `<div class="src" id="src${n + 1}"><span class="sc">${h.s.toFixed(3)}</span><b>[${n + 1}]</b> p.${chunks[h.i].page}<br>${esc(chunks[h.i].text)}</div>`).join('');
+  }
+
+  function addMsg(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = html; $('#msgs').appendChild(d); $('#msgs').scrollTop = 1e9; return d; }
+
+  async function ask() {
+    const q = $('#q').value.trim(); if (!q || busy || !chunks.length) return;
+    busy = true; $('#send').disabled = true; $('#q').value = '';
+    addMsg('q', esc(q));
+    const t0 = performance.now();
+    const [qv] = await embed([q], 'query: ');
+    const hits = search(qv); showSources(hits);
+    const tSearch = performance.now() - t0;
+    const out = addMsg('a', '');
+    if (hits[0].s < RELEVANCE_MIN) {
+      // 문서와 무관한 질문은 모델에 넘기지 않는다 — 작은 모델이 그럴듯하게 지어내는 것을 막는 가드
+      out.innerHTML = `문서에서 찾을 수 없습니다. 질문과 충분히 가까운 문단이 없습니다.<span class="meta">최고 유사도 ${hits[0].s.toFixed(3)} < 기준 ${RELEVANCE_MIN} · 모델 호출 생략 · 검색 ${tSearch.toFixed(0)}ms</span>`;
+      busy = false; $('#send').disabled = false; return;
+    }
+    if (!engine) {
+      out.innerHTML = `답변 모델을 불러오지 않아 근거 문단만 찾았습니다. 가장 가까운 문단:\n\n${esc(chunks[hits[0].i].text)} <sup>[1]</sup><span class="meta">검색 ${tSearch.toFixed(0)}ms · 모델을 불러오면 이 근거로 답변을 만듭니다</span>`;
+      busy = false; $('#send').disabled = false; return;
+    }
+    const ctx = hits.map((h, n) => `[${n + 1}] ${chunks[h.i].text}`).join('\n\n');
+    const top = hits[0].s, weak = top < RELEVANCE_MIN;
+    const messages = [
+      { role: 'system', content: '당신은 문서 질의응답 도우미입니다. 사용자가 준 문서 발췌에서 질문에 직접 답하는 문장을 찾아, 그 사실만으로 한국어 한두 문장으로 답합니다. 문서에 없는 일반 지식이나 추측은 쓰지 않습니다. 정말로 관련 문장이 없을 때만 문서에 없다고 말합니다. 답 끝에 근거 발췌 번호를 [1]처럼 붙입니다.' },
+      { role: 'user', content: `문서 발췌:\n${ctx}\n\n질문: ${q}` },
+    ];
+    let text = '', n = 0; const t1 = performance.now();
+    try {
+      const stream = await engine.chat.completions.create({ messages, stream: true, temperature: 0, max_tokens: 220 });
+      for await (const ch of stream) { const d = ch.choices[0]?.delta?.content || ''; text += d; n++; out.innerHTML = esc(text).replace(/\[(\d)\]/g, '<sup data-s="$1">[$1]</sup>'); $('#msgs').scrollTop = 1e9; }
+    } catch (e) { text += `\n(오류: ${e.message})`; }
+    const sec = (performance.now() - t1) / 1000;
+    // 모델이 근거 번호를 빠뜨려도 실제로 참고한 문단을 항상 보여 준다 (사후 검증)
+    const cited = [...new Set([...text.matchAll(/\[(\d)\]/g)].map((m) => m[1]))];
+    const refs = cited.length ? '' : ' <sup data-s="1">[1]</sup><sup data-s="2">[2]</sup>';
+    // 모델이 답을 거절했지만 아주 가까운 문단이 있으면, 그 문단을 그대로 보여 준다 (추출형 대체 답)
+    const refused = /찾을 수 없/.test(text);
+    if (refused && top >= 0.84) text += `\n\n가장 관련 있는 문단 [1]:\n${chunks[hits[0].i].text}`;
+    const warn = weak ? `<span class="meta" style="color:var(--a4)">⚠ 문서와의 관련도가 낮습니다 (최고 유사도 ${top.toFixed(3)}). 답이 문서에 없을 수 있으니 근거 문단을 확인하세요.</span>` : '';
+    out.innerHTML = esc(text).replace(/\[(\d)\]/g, '<sup data-s="$1">[$1]</sup>') + refs + warn + `<span class="meta">근거 ${hits.length}개 · 최고 유사도 ${top.toFixed(3)} · 검색 ${tSearch.toFixed(0)}ms · 생성 ${sec.toFixed(1)}s · 약 ${(n / Math.max(sec, .01)).toFixed(1)} tok/s</span>`;
+    out.querySelectorAll('sup').forEach((s) => s.onclick = () => { document.querySelectorAll('.src').forEach((x) => x.classList.remove('hl')); const el = $('#src' + s.dataset.s); if (el) { el.classList.add('hl'); el.scrollIntoView({ block: 'nearest' }); } });
+    busy = false; $('#send').disabled = false;
+  }
+
+  async function loadLlm() {
+    if (!('gpu' in navigator)) { stepState('llm', 'err', 'WebGPU 미지원'); $('#loadInfo').textContent = '이 브라우저는 WebGPU를 지원하지 않아 근거 검색만 사용할 수 있습니다 (Chrome·Edge 최신 버전 권장).'; return; }
+    $('#load').disabled = true; stepState('llm', 'run', '준비 중');
+    try {
+      const webllm = await import('https://esm.run/@mlc-ai/web-llm@0.2');
+      const adapter = await navigator.gpu.requestAdapter();
+      const f16 = adapter?.features.has('shader-f16');
+      const id = `${$('#model').value}-${f16 ? 'q4f16_1' : 'q4f32_1'}-MLC`;
+      const t0 = performance.now();
+      const progress = (p) => { $('#bar').style.width = (p.progress * 100).toFixed(0) + '%'; $('#loadInfo').textContent = p.text; };
+      // 큰 모델 파일은 Cache API 보다 IndexedDB 캐시가 안정적 — 실패하면 한 번 더 시도
+      const appConfig = { ...webllm.prebuiltAppConfig, useIndexedDBCache: true };
+      try { engine = await webllm.CreateMLCEngine(id, { appConfig, initProgressCallback: progress }); }
+      catch (e) { $('#loadInfo').textContent = '다운로드가 끊겨 다시 시도합니다…'; engine = await webllm.CreateMLCEngine(id, { appConfig, initProgressCallback: progress }); }
+      $('#loadInfo').textContent = 'GPU 셰이더 준비(워밍업) 중…';
+      await engine.chat.completions.create({ messages: [{ role: 'user', content: '안녕' }], max_tokens: 1 });
+      stepState('llm', 'ok', `${id.split('-Instruct')[0]} · ${((performance.now() - t0) / 1000).toFixed(0)}s`);
+      $('#loadInfo').textContent = `${id} 준비 완료`;
+    } catch (e) {
+      stepState('llm', 'err', '실패'); $('#loadInfo').textContent = '모델을 불러오지 못했습니다: ' + e.message; $('#load').disabled = false;
+    }
+  }
+
+  async function openFile(f) {
+    $('#docInfo').textContent = `${f.name} 읽는 중…`;
+    const pages = f.name.toLowerCase().endsWith('.pdf') ? await readPdf(f) : [{ page: 1, text: await f.text() }];
+    await indexDoc(f.name, pages);
+  }
+  $('#file').onchange = (e) => e.target.files[0] && openFile(e.target.files[0]);
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('over')));
+  $('#useSample').onclick = async () => { const t = await (await fetch('assets/sample-guide.md')).text(); await indexDoc('sample-guide.md', [{ page: 1, text: t }]); };
+  $('#load').onclick = loadLlm;
+  $('#send').onclick = ask;
+  $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
+  window.__qa = { indexSample: () => $('#useSample').onclick(), loadLlm, ask: (q) => { $('#q').value = q; return ask(); }, state: () => ({ chunks: chunks.length, engine: !!engine }), scores: async (q) => search((await embed([q], 'query: '))[0]).map((h) => +h.s.toFixed(3)), chunks: () => chunks.map((c) => c.text.slice(0, 40)) };
+  </script>
+</body>
+</html>

@@ -51,7 +51,7 @@
       <div class="container">
         <div class="sec-head reveal">
           <div><p class="eyebrow">Selected Work</p><h2 class="h2">주요 프로젝트</h2></div>
-          <a href="projects.html" class="link-u">전체 프로젝트 10개 →</a>
+          <a href="projects.html" class="link-u">전체 프로젝트 12개 →</a>
         </div>
         <div class="work">
           <a class="tile glass reveal t-hero " href="projects.html#carbonhub">
@@ -64,33 +64,43 @@
               <div class="tile-foot"><div class="chips"><span>.NET 9</span><span>PostgreSQL · pgvector</span><span>htmx</span><span>Ollama · RAG</span></div><span class="tile-cta">자세히 보기 <span class="arr">→</span></span></div>
             </div>
           </a>
-          <a class="tile glass reveal t-side d1" href="demos.html#demo-blackbox">
+          <a class="tile glass reveal t-side d1" href="demos.html#demo-blackbox-live">
             <div class="tile-media"><video src="assets/video/blackbox-detect.mp4" poster="assets/shots/blackbox.webp" autoplay muted loop playsinline preload="metadata" aria-label="블랙박스 영상 차선·차량 인식 결과"></video></div>
             <div class="tile-body">
               <p class="tile-kicker">Computer Vision · Android</p>
               <h3>블랙박스 위반 탐지 · 신고 자료 생성기</h3>
-              <p class="tile-desc">영상에서 실선 침범·방향지시등 미점등·불법 유턴 후보를 찾아 클립·번호판 사진·신고 문안까지 자동으로 만듭니다.</p>
-              <ul class="tile-facts"><li>야간 274대 오탐 <b>0</b></li><li>테스트 <b>2,100+</b> 케이스</li></ul>
-              <div class="tile-foot"><div class="chips"><span>YOLO11</span><span>ByteTrack</span><span>ONNX</span><span>Kotlin</span></div><span class="tile-cta">인식 영상 <span class="arr">→</span></span></div>
+              <p class="tile-desc">영상에서 실선 침범·방향지시등 미점등·불법 유턴 후보를 찾아 클립·번호판 사진·신고 문안까지 자동으로 만듭니다. 같은 모델을 브라우저에서도 돌립니다.</p>
+              <ul class="tile-facts"><li>야간 274대 오탐 <b>0</b></li><li>WebGPU <b>30ms</b>/프레임</li></ul>
+              <div class="tile-foot"><div class="chips"><span>YOLO11</span><span>ONNX Runtime Web</span><span>WebGPU</span><span>Kotlin</span></div><span class="tile-cta">브라우저에서 실행 <span class="arr">→</span></span></div>
             </div>
           </a>
-          <a class="tile glass reveal t-side d2" href="demos.html">
-            <div class="tile-media"><img src="assets/shots/demo-cbam-calc.webp" alt="CBAM 계산기 화면" loading="lazy" decoding="async" /></div>
+          <a class="tile glass reveal t-side d2" href="https://github.com/wnmsoso9633-gif/carbon-factors-api">
+            <div class="tile-media"><img src="assets/shots/demo-factor-api.webp" alt="Carbon Factors API 문서" loading="lazy" decoding="async" /></div>
             <div class="tile-body">
-              <p class="tile-kicker">Domain · Interactive</p>
-              <h3>OCF · CBAM · PCF 산정 계산기</h3>
-              <p class="tile-desc">조직 배출량, CBAM 내재배출량과 인증서 비용, 제품 탄소발자국 what-if를 계산 과정과 함께 보여 주는 계산기 3종.</p>
-              
-              <div class="tile-foot"><div class="chips"><span>Vanilla JS</span><span>SVG</span><span>GHG Protocol</span><span>ISO 14067</span></div><span class="tile-cta">직접 해 보기 <span class="arr">→</span></span></div>
+              <p class="tile-kicker">Backend · .NET 9 API</p>
+              <h3>Carbon Factors API</h3>
+              <p class="tile-desc">IPCC 2006 배출계수·GWP 조회와 고정연소 산정을 계산 과정(trace)과 함께 돌려주는 Minimal API. 도메인을 프레임워크와 분리하고 Docker·CI까지.</p>
+              <ul class="tile-facts"><li>xUnit <b>42</b>건</li><li>ProblemDetails · 속도 제한</li></ul>
+              <div class="tile-foot"><div class="chips"><span>.NET 9</span><span>xUnit</span><span>Docker</span><span>GitHub Actions</span></div><span class="tile-cta">GitHub <span class="arr">→</span></span></div>
+            </div>
+          </a>
+          <a class="tile glass reveal t-side " href="demos.html#demo-doc-qa">
+            <div class="tile-media"><img src="assets/shots/demo-doc-qa.webp" alt="private.rag 문서 Q&A" loading="lazy" decoding="async" /></div>
+            <div class="tile-body">
+              <p class="tile-kicker">Local AI · RAG</p>
+              <h3>private.rag — 브라우저 로컬 문서 Q&A</h3>
+              <p class="tile-desc">문서를 서버로 보내지 않고 브라우저 안에서 임베딩 검색과 로컬 LLM 답변까지. 문서 밖 질문은 검색 단계에서 먼저 차단합니다.</p>
+              <ul class="tile-facts"><li>문서 밖 질문 차단 <b>2/2</b></li><li>근거 번호 표시</li></ul>
+              <div class="tile-foot"><div class="chips"><span>WebLLM</span><span>WebGPU</span><span>transformers.js</span></div><span class="tile-cta">직접 써 보기 <span class="arr">→</span></span></div>
             </div>
           </a>
           <a class="tile glass reveal t-third " href="projects.html">
-            <div class="tile-media"><div class="tile-glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 24l4-12h36l4 12"/><path d="M10 24c0 4 4 6 7 6s7-2 7-6c0 4 4 6 8 6s8-2 8-6c0 4 4 6 7 6s7-2 7-6"/><path d="M14 30v24h36V30"/><rect x="20" y="38" width="10" height="16"/><rect x="36" y="38" width="10" height="8" stroke-dasharray="3 2"/></svg></div></div>
+            <div class="tile-media"><img src="assets/shots/shop-base.webp" alt="shop-base 데모 쇼핑몰 화면" loading="lazy" decoding="async" /></div>
             <div class="tile-body">
               <p class="tile-kicker">Full-Stack · Commerce</p>
               <h3>shop-base — 쇼핑몰 템플릿 & 페이지 빌더</h3>
               <p class="tile-desc">코드 한 벌로 업종별 쇼핑몰을 띄우고, 운영자가 드래그 앤 드롭 빌더로 화면을 바꿉니다. 하이브리드 추천과 결제·재고·개인정보 보안까지.</p>
-              
+              <ul class="tile-facts"><li>Playwright E2E <b>17</b>건</li><li>GitHub Actions CI</li></ul>
               <div class="tile-foot"><div class="chips"><span>Next.js 16</span><span>React 19</span><span>Prisma</span><span>TypeScript</span></div><span class="tile-cta">자세히 보기 <span class="arr">→</span></span></div>
             </div>
           </a>
@@ -108,6 +118,16 @@
               <p class="tile-desc">고객사별 DB 수십 개의 스키마 편차를 diff로 찾아 의존성 안전한 순서의 DDL로 맞추고, 원복 스크립트와 백업을 남깁니다.</p>
               
               <div class="tile-foot"><div class="chips"><span>C#</span><span>.NET 8</span><span>MySQL</span></div><span class="tile-cta">자세히 보기 <span class="arr">→</span></span></div>
+            </div>
+          </a>
+          <a class="tile glass reveal t-side d1" href="demos.html">
+            <div class="tile-media"><img src="assets/shots/demo-cbam-calc.webp" alt="CBAM 계산기 화면" loading="lazy" decoding="async" /></div>
+            <div class="tile-body">
+              <p class="tile-kicker">Domain · Interactive</p>
+              <h3>OCF · CBAM · PCF 산정 계산기</h3>
+              <p class="tile-desc">조직 배출량, CBAM 내재배출량과 인증서 비용, 제품 탄소발자국 what-if를 계산 과정과 함께 보여 주는 계산기 3종.</p>
+              
+              <div class="tile-foot"><div class="chips"><span>Vanilla JS</span><span>SVG</span><span>GHG Protocol</span><span>ISO 14067</span></div><span class="tile-cta">직접 해 보기 <span class="arr">→</span></span></div>
             </div>
           </a>
         </div>
