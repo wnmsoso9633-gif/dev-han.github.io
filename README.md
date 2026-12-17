@@ -67,10 +67,10 @@ ERP·MES·IoT에서 들어오는 데이터를 하나의 기준으로 정리하�
 | 프로젝트 | 내용 | 링크 |
 | --- | --- | --- |
 | **CarbonHub 통합 탄소관리 플랫폼** | OCF·CBAM·PCF 산정, 감축 시나리오, 로컬 AI 컨설턴트, 기존 시스템 동등성 검증 | [자세히](https://wnmsoso9633-gif.github.io/dev-han.github.io/projects.html#carbonhub) |
-| **탄소종합솔루션 데이터 기반** | 여러 시스템의 데이터를 공통 기준으로 모으고, PCF·CBAM·OCF가 같은 데이터를 함께 쓰도록 만든 플랫폼 | [데모](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/data.html) |
-| **정적·동적 탄소발자국 비교 대시보드** | 저장된 산정값과 현재 데이터로 다시 계산한 값을 한 화면에서 비교 | [데모](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/eco.html) |
-| **동적 재계산 파이프라인** | 원본은 그대로 두고 계산용 테이블에 재적재·재계산·동기화를 한 번에 처리 | [데모](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/cbam.html) |
-| **감사 · 협력사 ESG 현황** | 부적합·시정조치 추이와 협력사 ESG 진단 결과를 보는 대시보드 | [감사](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/audit.html) · [ESG](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/esg.html) |
+| **탄소종합솔루션 데이터 기반** | 여러 시스템의 데이터를 공통 기준으로 모으고, PCF·CBAM·OCF가 같은 데이터를 함께 쓰도록 만든 플랫폼 | — |
+| **정적·동적 탄소발자국 비교 대시보드** | 저장된 산정값과 현재 데이터로 다시 계산한 값을 한 화면에서 비교 | — |
+| **동적 재계산 파이프라인** | 원본은 그대로 두고 계산용 테이블에 재적재·재계산·동기화를 한 번에 처리 | — |
+| **감사 · 협력사 ESG 현황** | 부적합·시정조치 추이와 협력사 ESG 진단 결과를 보는 대시보드 | — |
 | **OCF · CBAM · PCF 계산기 3종** | 조직 배출량(Scope 1·2·3), CBAM 내재배출량·인증서 비용, 제품 탄소발자국 what-if를 브라우저에서 직접 계산 | [OCF](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/ocf.html) · [CBAM](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/cbam-calc.html) · [PCF](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/pcf.html) |
 | **멀티 테넌트 DB 스키마 동기화** | 고객사별 DB의 스키마 diff → 의존성 안전 순서의 DDL 실행 계획, 원복 스크립트·백업, 신규 고객 DB 자동 구성 (C# .NET 8 · MySQL) | — |
 | **로컬 LLM 항목 매칭** | Ollama로 데이터를 외부로 보내지 않고 항목 간 유사도를 분석 | — |
@@ -86,7 +86,7 @@ ERP·MES·IoT에서 들어오는 데이터를 하나의 기준으로 정리하�
 
 - 배경은 **Three.js(WebGL)** 로 실시간 렌더링하는 심해 씬입니다 — 셰이더로 만든 생물발광 해파리, 인스턴스 물고기 떼(boids), 해양 설광, 수면 광선, 해저 지형, 블룸 후처리.
 - 스크롤하면 카메라가 해저까지 내려가고, 마우스를 움직이면 발광 플랑크톤이, 클릭하면 충격파가 생깁니다. <kbd>F</kbd> 키로 먹이를 주고, <kbd>W</kbd> 키로 고래를 부르면 화면 속 물고기를 쫓아가 모두 잡아먹습니다(잠시 뒤 물고기가 다시 돌아옵니다).
-- `demos/` 폴더의 탄소 산정 계산기 3종(OCF · CBAM · PCF, 의존성 없는 Vanilla JS + SVG 차트)과 대시보드 5종(Chart.js)은 가상 데이터로 브라우저에서 바로 동작합니다.
+- `demos/` 폴더의 탄소 산정 계산기 3종(OCF · CBAM · PCF, 의존성 없는 Vanilla JS + SVG 차트)은 가상 데이터로 브라우저에서 바로 동작하고, 블랙박스 인식 결과 영상은 번호판을 모자이크 처리했습니다.
 - `assets/shots/` 의 CarbonHub 화면은 로컬에서 실행한 최신 빌드를 캡처한 것입니다.
 
 ### Contact
