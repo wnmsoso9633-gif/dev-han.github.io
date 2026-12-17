@@ -3,144 +3,235 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="탄소·ESG 데이터 플랫폼을 설계하고 운영하는 백엔드·풀스택 개발자 한승호의 포트폴리오" />
-  <meta name="theme-color" content="#01060c" />
+  <meta name="description" content="탄소·ESG 데이터 플랫폼과 로컬 AI 기반 통합 탄소관리 플랫폼을 설계·구현하는 백엔드·풀스택 개발자 한승호의 포트폴리오" />
+  <meta name="theme-color" content="#02101a" />
+  <meta property="og:title" content="Han Seungho | Developer Portfolio" />
+  <meta property="og:description" content="탄소·ESG 데이터 플랫폼과 로컬 AI 기반 통합 탄소관리 플랫폼을 설계·구현하는 백엔드·풀스택 개발자 한승호의 포트폴리오" />
+  <meta property="og:image" content="assets/shots/dashboard.webp" />
   <title>Han Seungho | Developer Portfolio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%235ff2e6'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
-<body>
-  <canvas id="tank" aria-hidden="true"></canvas>
-
-  <div class="announce" aria-hidden="true"><div class="announce-track"><span>Live demos — 5<b>/</b>F — 먹이 주기<b>/</b>Click — 물고기 흩어짐<b>/</b>Carbon · ESG data platform<b>/</b>Backend · Full-Stack<b>/</b></span><span>Live demos — 5<b>/</b>F — 먹이 주기<b>/</b>Click — 물고기 흩어짐<b>/</b>Carbon · ESG data platform<b>/</b>Backend · Full-Stack<b>/</b></span></div></div>
+<body data-scene="home">
+  <canvas id="abyss" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="depth" aria-hidden="true"><span>DEPTH</span><div class="depth-track"><i data-depth-bar></i></div><b><span data-depth>0200</span>m</b></div>
 
   <header class="site-header">
     <div class="container header-inner">
-      <nav class="nav nav-l"><a href="index.html" class="active">Home</a><a href="about.html">About</a></nav>
-      <a href="index.html" class="logo"><span class="logo-dot" aria-hidden="true"></span>DEV<i>·</i>HAN</a>
-      <nav class="nav nav-r"><a href="projects.html">Projects</a><a href="demos.html">Demos</a><a href="engineering.html">Engineering</a></nav>
+      <a href="index.html" class="logo" aria-label="홈"><span class="logo-mark" aria-hidden="true"></span>DEV<i>·</i>HAN</a>
+      <nav class="nav" aria-label="주 메뉴"><a href="index.html" class="active" aria-current="page">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="demos.html">Demos</a><a href="engineering.html">Engineering</a></nav>
+      <a class="header-cta" href="mailto:wnmsoso9633@gmail.com">CONTACT ↗</a>
       <button class="nav-toggle" type="button" aria-label="메뉴" aria-expanded="false"><span></span></button>
     </div>
-    <nav class="menu" aria-label="모바일 메뉴"><a href="index.html" class="active">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="demos.html">Demos</a><a href="engineering.html">Engineering</a></nav>
+    <nav class="menu" aria-label="모바일 메뉴"><a href="index.html" class="active" aria-current="page">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="demos.html">Demos</a><a href="engineering.html">Engineering</a></nav>
   </header>
 
   <main>
-<section class="hero">
+
+    <section class="hero">
       <div class="container">
         <p class="eyebrow reveal">Han Seungho — Backend &amp; Full-Stack Engineer</p>
-        <h1 class="reveal">데이터의 정합성과<br /><span class="soft">견고한 구조를 설계합니다.</span></h1>
-        <p class="hero-desc reveal">C#·ASP.NET과 Java·Spring 기반으로 비즈니스 로직과 데이터 파이프라인을 구축하는 백엔드 엔지니어입니다. 이기종 데이터 통합과 대용량 집계 연산이 핵심인 <strong>탄소·ESG 데이터 플랫폼</strong>의 백엔드 아키텍처와 분석 대시보드를 설계·운영해 왔습니다.</p>
-        <div class="hero-actions reveal">
-          <a href="projects.html" class="btn btn-primary">프로젝트 보기</a>
-          <a href="demos.html" class="btn">라이브 데모</a>
+        <h1><span class="line"><span>데이터의 정합성과</span></span><span class="line"><span class="grad">견고한 구조를 설계합니다.</span></span></h1>
+        <p class="hero-desc reveal d1">C#·.NET과 Java·Spring으로 비즈니스 로직과 데이터 파이프라인을 만드는 백엔드 엔지니어입니다. <strong>탄소·ESG 데이터 플랫폼</strong>에서 OCF·CBAM·PCF 산정과 분석 대시보드를 설계해 왔고, 최근에는 <strong>로컬 LLM</strong>까지 붙인 통합 탄소관리 플랫폼을 만들었습니다.</p>
+        <div class="hero-actions reveal d2">
+          <a href="#featured" class="btn btn-primary">대표 프로젝트 <span class="arr">→</span></a>
+          <a href="demos.html" class="btn">라이브 데모 5종</a>
         </div>
-        <p class="feed-hint reveal"><kbd>F</kbd><span>유기물 투하</span><i aria-hidden="true"></i><kbd>Click</kbd><span>수조 파동</span></p>
-        <dl class="facts reveal">
-          <div><dt>Role</dt><dd>Backend · Full-Stack</dd></div>
-          <div><dt>Focus</dt><dd>Data Pipeline · Transaction · DB Sync</dd></div>
-          <div><dt>Stack</dt><dd>C# · Java · MariaDB · PostgreSQL</dd></div>
-        </dl>
+        <div class="hero-stats reveal d3">
+          <div><b>3</b><span>산정 영역 · OCF · CBAM · PCF</span></div>
+          <div><b>152</b><span>골든 단위 테스트</span></div>
+          <div><b>102</b><span>현실 사례 독립 검산</span></div>
+          <div><b>5</b><span>브라우저 라이브 데모</span></div>
+        </div>
+      </div>
+      <p class="hint" aria-hidden="true"><span><kbd>Move</kbd>발광 플랑크톤</span><span><kbd>Click</kbd>충격파</span><i class="scroll-cue"></i><span><kbd>F</kbd>먹이 주기</span><span><kbd>Scroll</kbd>하강</span></p>
+    </section>
+
+    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>.NET 9</span><span>ASP.NET Core Razor Pages</span><span>htmx</span><span>PostgreSQL 16</span><span>pgvector</span><span>EF Core 9</span><span>Ollama</span><span>RAG</span><span>Tool Calling</span><span>xUnit</span><span>Puppeteer E2E</span><span>Docker</span><span>C#</span><span>Dapper</span><span>MariaDB</span><span>Oracle</span><span>Java · Spring</span><span>jQuery</span><span>Chart.js</span><span>Three.js</span><span>.NET 9</span><span>ASP.NET Core Razor Pages</span><span>htmx</span><span>PostgreSQL 16</span><span>pgvector</span><span>EF Core 9</span><span>Ollama</span><span>RAG</span><span>Tool Calling</span><span>xUnit</span><span>Puppeteer E2E</span><span>Docker</span><span>C#</span><span>Dapper</span><span>MariaDB</span><span>Oracle</span><span>Java · Spring</span><span>jQuery</span><span>Chart.js</span><span>Three.js</span></div></div>
+
+    <section class="section" id="featured">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div><p class="eyebrow">Featured · Latest</p><h2 class="h2">CarbonHub<br /><span class="grad">통합 탄소관리 플랫폼</span></h2></div>
+          <a href="projects.html#carbonhub" class="link-u">설계·방법론 자세히 →</a>
+        </div>
+        <div class="feature glass reveal">
+          <div data-showcase>
+            <div class="stage"><div class="device">
+              <div class="device-bar"><i></i><i></i><i></i><span class="url">localhost:5080 — CarbonHub</span></div>
+              <div class="screen" title="클릭해서 크게 보기"><img src="assets/shots/dashboard.webp" alt="CarbonHub 대시보드 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/ocf.webp" alt="CarbonHub OCF 산정 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/cbam.webp" alt="CarbonHub CBAM 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/pcf.webp" alt="CarbonHub PCF 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/ai-consult.webp" alt="CarbonHub AI 컨설턴트 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/simulation.webp" alt="CarbonHub 감축 시나리오 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/ai-model.webp" alt="CarbonHub 로컬 AI 모델 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/audit.webp" alt="CarbonHub 감사 로그 화면" loading="lazy" decoding="async" width="1600" height="1000" /></div>
+            </div></div>
+            <div class="tabs" role="tablist" aria-label="CarbonHub 화면"><button class="tab" type="button" role="tab" data-cap='<b>대시보드</b> — 시작하기 진행률, 조직 현황(사업장·배출원·활동자료·승인 대기), 로컬 AI 상태를 한 화면에'>대시보드<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>조직 배출량(OCF)</b> — 산정 전 준비 점검, 부족한 계수 자동 보완, Scope 1·2·3 산정과 스냅샷 이력'>OCF 산정<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>CBAM 내재배출량</b> — 설비·제품별 직접·간접 SEE, 전구물질, 공제 항목까지 EU 2023/956 기준으로'>CBAM<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>제품 탄소발자국(PCF)</b> — ISO 14067, BOM·공급사 1차 데이터·ecoinvent 2차 DB, 질량 할당'>PCF<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>로컬 AI 컨설턴트</b> — 지식 문서 RAG 상담, "입력해 줘·산정해 줘"는 서명된 실행 카드로'>AI 컨설턴트<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>감축 시나리오</b> — 기준 산정 스냅샷 위에 연료 전환·감축률을 덮어 재계산하고 비교'>감축 시나리오<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>AI 지식 모델</b> — Ollama 모델 구성 선택·자동 설치, 임베딩(bge-m3), 학습 데이터 내보내기'>로컬 AI 모델<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>감사 로그</b> — SaveChanges 인터셉터가 남긴 변경 전→후 값을 필드 단위로 조회'>감사 로그<i class="prog"></i></button></div>
+            <p class="shot-cap" aria-live="polite"></p>
+          </div>
+          <div class="f-copy">
+            <span class="badge">LOCAL BUILD · 실제 실행 화면</span>
+            <h3>OCF · CBAM · PCF를 한 곳에서, 근거까지 재현 가능하게</h3>
+            <p>컨설팅사가 여러 고객사의 조직 배출량·CBAM 내재배출량·제품 탄소발자국을 입력·산정·검증·보고하는 웹 플랫폼. 실행마다 입력·계수·규칙을 <strong>스냅샷과 SHA-256 해시</strong>로 남겨 같은 입력이면 언제나 같은 결과가 나오고, 사내 PC에서 도는 <strong>로컬 LLM</strong>이 상담과 업무 실행을 돕습니다.</p>
+            <div class="metrics">
+              <div><b>152<small>/152</small></b><span>단위 테스트(골든 검산) 통과</span></div>
+              <div><b>100<small>%</small></b><span>메뉴별 E2E · 메뉴당 약 100건</span></div>
+              <div><b>100<small>/100</small></b><span>AI 문장 → 활동자료 추출</span></div>
+              <div><b>102<small>/102</small></b><span>현실 사례 독립 손계산 일치</span></div>
+              <div><b>108<small>/108</small></b><span>기존 PCF 시스템 동등성</span></div>
+              <div><b>40<small> 화면</small></b><span>C# 14.8k줄 · 엔터티 67종</span></div>
+            </div>
+            <div class="chips"><span class="hot">.NET 9</span><span class="hot">Razor Pages</span><span class="hot">htmx</span><span class="hot">PostgreSQL + pgvector</span><span class="hot">EF Core 9</span><span class="hot">Ollama · RAG</span><span>xUnit</span><span>Puppeteer E2E</span><span>ClosedXML</span><span>Docker</span></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <div class="hotbar-wrap" aria-hidden="true"><div class="hotbar">
-      <span class="slot">C#</span><span class="slot">ASP.NET</span><span class="slot">Dapper</span><span class="slot">MariaDB</span><span class="slot">PostgreSQL</span><span class="slot">Oracle</span><span class="slot">Java</span><span class="slot">Spring</span><span class="slot">jQuery</span><span class="slot">Chart.js</span><span class="slot">Ollama</span><span class="slot">SQL Optimization</span>
-      <span class="slot">C#</span><span class="slot">ASP.NET</span><span class="slot">Dapper</span><span class="slot">MariaDB</span><span class="slot">PostgreSQL</span><span class="slot">Oracle</span><span class="slot">Java</span><span class="slot">Spring</span><span class="slot">jQuery</span><span class="slot">Chart.js</span><span class="slot">Ollama</span><span class="slot">SQL Optimization</span>
-    </div></div>
-
-    <section class="section">
+    <section class="section" style="padding-top:0">
       <div class="container">
-        <div class="sec-head">
-          <div><p class="eyebrow">Projects</p><h2 class="h2">프로젝트</h2></div>
-          <a href="projects.html" class="link-u">전체 프로젝트</a>
+        <div class="sec-head reveal">
+          <div><p class="eyebrow">Tech Stack</p><h2 class="h2">기술 스택</h2><p class="lead">실무에서 매일 쓰는 것과, 최근 프로젝트로 새로 깊게 다룬 것(<span class="mono" style="color:var(--cyan)">NEW</span>)을 구분했습니다.</p></div>
         </div>
-        <div class="shop">
-          <article class="item reveal" data-tags="platform backend">
-            <div class="art" data-species="lantern"><span class="cat">Platform</span><span class="no">01</span></div>
-            <div class="meta">
+        <div class="stack-grid"><article class="stack-card glass reveal " style="--c:rgba(95,242,230,.2)">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div>
+            <h3>Backend</h3><p>업무 규칙과 산정 엔진</p>
+            <ul class="stack-list"><li>C# · .NET 9<em>MAIN</em></li><li>ASP.NET Core · Razor Pages<em>MAIN</em></li><li>Dapper · EF Core 9<em class="new">NEW · EF</em></li><li>Java · Spring Boot<em>WORK</em></li><li>Python<em>TOOL</em></li></ul>
+          </article><article class="stack-card glass reveal d1" style="--c:rgba(122,184,255,.2)">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div>
+            <h3>Database</h3><p>정밀 소수·스냅샷·동기화</p>
+            <ul class="stack-list"><li>MariaDB · MySQL<em>MAIN</em></li><li>PostgreSQL 16 + pgvector<em class="new">NEW</em></li><li>Oracle · SQL Server<em>WORK</em></li><li>JSONB 스냅샷 · numeric(38,20)<em class="new">NEW</em></li><li>스키마 동기화 · 쿼리 튜닝<em>CORE</em></li></ul>
+          </article><article class="stack-card glass reveal d2" style="--c:rgba(185,140,255,.22)">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h5M8 16h8"/></svg></div>
+            <h3>Frontend</h3><p>업무 화면과 분석 대시보드</p>
+            <ul class="stack-list"><li>htmx 2.0 · 바닐라 JS<em class="new">NEW</em></li><li>jQuery<em>WORK</em></li><li>Chart.js<em>DASH</em></li><li>Three.js · WebGL<em class="new">NEW · 이 사이트</em></li><li>HTML · CSS<em>CORE</em></li></ul>
+          </article><article class="stack-card glass reveal " style="--c:rgba(255,122,217,.18)">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+            <h3>Local AI</h3><p>데이터가 밖으로 나가지 않는 AI</p>
+            <ul class="stack-list"><li>Ollama · Qwen3 4B<em class="new">NEW</em></li><li>bge-m3 임베딩 · RAG<em class="new">NEW</em></li><li>Tool Calling 에이전트<em class="new">NEW</em></li><li>LLM 사후 검증 규칙<em class="new">NEW</em></li><li>YOLO 객체 추적<em>STUDY</em></li></ul>
+          </article><article class="stack-card glass reveal d1" style="--c:rgba(107,255,184,.18)">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg></div>
+            <h3>Quality</h3><p>같은 입력이면 같은 결과</p>
+            <ul class="stack-list"><li>xUnit 골든 테스트<em class="new">NEW</em></li><li>Puppeteer + Edge E2E<em class="new">NEW</em></li><li>독립 재계산기 교차 검증<em class="new">NEW</em></li><li>기존 시스템 동등성 하네스<em class="new">NEW</em></li><li>감사 로그 · RBAC<em>CORE</em></li></ul>
+          </article><article class="stack-card glass reveal d2" style="--c:rgba(255,194,122,.18)">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
+            <h3>Tools & Workflow</h3><p>빌드·배포·협업</p>
+            <ul class="stack-list"><li>Claude Code AI 페어 프로그래밍<em class="new">NEW</em></li><li>Docker<em>INFRA</em></li><li>Git · GitHub<em>CORE</em></li><li>Visual Studio · VS Code<em>IDE</em></li><li>ClosedXML · ffmpeg<em>UTIL</em></li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div><p class="eyebrow">Projects</p><h2 class="h2">실무 프로젝트</h2></div>
+          <a href="projects.html" class="link-u">전체 프로젝트 →</a>
+        </div>
+        <div class="cards">
+          <article class="card glass reveal" data-tags="platform backend">
+            <div class="thumb"><img src="assets/shots/demo-data.webp" alt="data dashboard 화면" loading="lazy" decoding="async" /><span class="no">01</span></div>
+            <div class="body">
               <div class="tags"><span>Platform</span><span>Backend</span></div>
               <h3>탄소종합솔루션 — 공통기준 데이터 파운데이션</h3>
-              <p class="sum">인터페이스로 들어오는 이기종 데이터를 하나의 공통기준으로 모으고, PCF·CBAM·OCF가 각자의 산정 기준으로 같은 데이터를 재사용하도록 만든 데이터 기반 플랫폼.</p>
-              <div class="actions"><a href="demos.html#demo-data" class="demo-link">data dashboard 데모</a><a href="projects.html" class="link-u">자세히</a></div>
+              <p>인터페이스로 들어오는 이기종 데이터를 하나의 공통기준으로 모으고, PCF·CBAM·OCF가 각자의 산정 기준으로 같은 데이터를 재사용하도록 만든 데이터 기반 플랫폼.</p>
+              <div class="actions"><a class="link-u" href="demos.html#demo-data">data dashboard 데모 →</a></div>
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>MES · LOT · BOM · FEMS 데이터 영역의 설계와 개발</li></ul>
+                <h4>Highlights</h4><ul><li><strong>MES · LOT</strong> — 테이블을 분석해 키 체계를 연결하고, 실제 산정 값이 담기는 테이블이 정합성을 유지한 채 갱신되는 흐름을 구현</li><li><strong>BOM</strong> — 테이블 설계부터 기존 프로세스에 자연스럽게 통합되는 개발까지 end-to-end로 수행</li><li><strong>FEMS</strong> — 실시간 유입 데이터를 운영 테이블에 연결·저장하고, 월 단위 값은 덮어쓰지 않고 누적 반영</li></ul>
+                <h4>Stack</h4><div class="chips"><span>C#</span><span>ASP.NET</span><span>Dapper</span><span>MariaDB</span><span>jQuery</span></div>
+              </div></details>
             </div>
           </article>
-          <article class="item reveal" data-tags="dashboard frontend backend">
-            <div class="art" data-species="angler"><span class="ribbon-tag">NEW</span><span class="cat">Dashboard</span><span class="no">02</span></div>
-            <div class="meta">
+          <article class="card glass reveal" data-tags="frontend backend">
+            <div class="thumb"><img src="assets/shots/demo-eco.webp" alt="eco dashboard 화면" loading="lazy" decoding="async" /><span class="no">02</span></div>
+            <div class="body">
               <div class="tags"><span>Dashboard</span><span>Frontend</span><span>Backend</span></div>
               <h3>정적·동적 탄소발자국 비교 대시보드</h3>
-              <p class="sum">저장된 산정값(정적)과 현재 데이터로 재계산한 값(동적)을 한 화면에서 비교하고, 전 프로젝트를 하나의 시야로 집계하는 분석 대시보드.</p>
-              <div class="actions"><a href="demos.html#demo-eco" class="demo-link">eco dashboard 데모</a><a href="projects.html" class="link-u">자세히</a></div>
+              <p>저장된 산정값(정적)과 현재 데이터로 재계산한 값(동적)을 한 화면에서 비교하고, 전 프로젝트를 하나의 시야로 집계하는 분석 대시보드.</p>
+              <div class="actions"><a class="link-u" href="demos.html#demo-eco">eco dashboard 데모 →</a></div>
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>화면 · 조회/재계산 API 설계 및 구현</li></ul>
+                <h4>Highlights</h4><ul><li>모드 전환 한 번으로 KPI · 범주별 차트 · 레이더 · 상세 표를 <strong>동일한 구성으로 비교</strong></li><li><strong>전체 프로젝트 뷰</strong> — 프로젝트 × 단위공정 매트릭스, 범주 누적 막대, 도넛, 검색 · 정렬 · CSV 내보내기</li><li>동적 모드는 <strong>대상 연도·기간에 해당하는 프로젝트만</strong> 허용 — 화면 제어와 서버 검증을 같은 기준으로 이중화</li><li>편차가 큰 지표는 축소 표시하고 범례로 근거를 명시해, 왜곡 없이 가독성을 확보</li></ul>
+                <h4>Stack</h4><div class="chips"><span>ASP.NET Core</span><span>Dapper</span><span>MariaDB</span><span>jQuery</span><span>Chart.js</span></div>
+              </div></details>
             </div>
           </article>
-          <article class="item reveal" data-tags="backend automation">
-            <div class="art" data-species="hatchet"><span class="cat">Pipeline</span><span class="no">03</span></div>
-            <div class="meta">
+          <article class="card glass reveal" data-tags="backend automation">
+            <div class="thumb"><img src="assets/shots/demo-cbam.webp" alt="cbam dashboard 화면" loading="lazy" decoding="async" /><span class="no">03</span></div>
+            <div class="body">
               <div class="tags"><span>Backend</span><span>Automation</span></div>
-              <h3>동적 재계산 파이프라인 &amp; 테이블 동기화</h3>
-              <p class="sum">정적 원본을 보존한 채 동적 계산용 테이블 세트에 데이터를 재적재하고, 산정·기여도 갱신까지 한 번에 처리하는 재계산 파이프라인.</p>
-              <div class="actions"><a href="demos.html#demo-cbam" class="demo-link">cbam dashboard 데모</a><a href="projects.html" class="link-u">자세히</a></div>
+              <h3>동적 재계산 파이프라인 & 테이블 동기화</h3>
+              <p>정적 원본을 보존한 채 동적 계산용 테이블 세트에 데이터를 재적재하고, 산정·기여도 갱신까지 한 번에 처리하는 재계산 파이프라인.</p>
+              <div class="actions"><a class="link-u" href="demos.html#demo-cbam">cbam dashboard 데모 →</a></div>
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>재저장 로직 리팩토링, SQL 치환, 동기화 기능 설계 · 구현</li></ul>
+                <h4>Highlights</h4><ul><li>적재 → 산정 데이터 재생성 → 운송 합산 → 기여도 갱신을 <strong>단일 트랜잭션</strong>으로 보장</li><li>정적/동적 쿼리를 한 벌로 유지하는 <strong>SQL 테이블명 자동 치환</strong></li><li>원본 ↔ 동적 테이블 동기화 — 기존 값은 덮어쓰지 않고 <strong>비어 있는 값만 채우는 규칙</strong>(예외 컬럼 설정 가능)</li><li>전체 프로젝트 재계산은 서버에서 단위공정별로 격리 실행 — 일부가 실패해도 나머지는 계속 진행</li></ul>
+                <h4>Stack</h4><div class="chips"><span>C#</span><span>Dapper</span><span>MariaDB</span><span>Transaction</span><span>SQL</span></div>
+              </div></details>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section" style="padding-top:0;">
+    <section class="section" style="padding-top:0">
       <div class="container">
-        <div class="sec-head">
-          <div><p class="eyebrow">Live Demos</p><h2 class="h2">라이브 데모</h2></div>
-          <a href="demos.html" class="link-u">데모 페이지로</a>
+        <div class="sec-head reveal">
+          <div><p class="eyebrow">Live Demos</p><h2 class="h2">브라우저에서 바로 돌아가는 데모</h2></div>
+          <a href="demos.html" class="link-u">데모 페이지 →</a>
         </div>
-        <div class="worlds reveal">
-          <div class="world" tabindex="0" role="button" data-demo-id="cbam" data-demo="demos/cbam.html" data-title="cbam dashboard — CBAM 내재배출량 정적·동적 비교">
-            <div class="world-icon" aria-hidden="true">C</div>
+        <div class="demo-list">
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="cbam" data-demo="demos/cbam.html" data-title="cbam dashboard — CBAM 내재배출량 정적·동적 비교">
+            <div class="pic"><img src="assets/shots/demo-cbam.webp" alt="cbam dashboard 데모 화면" loading="lazy" decoding="async" /></div>
             <div><h3>cbam dashboard <small>CBAM · SEE</small></h3><p>저장된 내재배출량(정적)과 최신 데이터 재계산값(동적)을 비교하고 변경 이력을 추적</p><p class="feat">자동 재계산 · 변경 이력 · 활동자료 드릴다운</p></div>
-            <div class="go"><span class="btn btn-sm">열어 보기</span></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
           </div>
-          <div class="world" tabindex="0" role="button" data-demo-id="data" data-demo="demos/data.html" data-title="data dashboard — 통합 데이터 대시보드">
-            <div class="world-icon" aria-hidden="true">D</div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="data" data-demo="demos/data.html" data-title="data dashboard — 통합 데이터 대시보드">
+            <div class="pic"><img src="assets/shots/demo-data.webp" alt="data dashboard 데모 화면" loading="lazy" decoding="async" /></div>
             <div><h3>data dashboard <small>ERP · MES · IoT</small></h3><p>ERP·MES·IoT 데이터 연동 파이프라인과 사업장별 생산·에너지 실적 통합 대시보드</p><p class="feat">연동 설정 · 주기 동기화 · 월별 추이</p></div>
-            <div class="go"><span class="btn btn-sm">열어 보기</span></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
           </div>
-          <div class="world" tabindex="0" role="button" data-demo-id="eco" data-demo="demos/eco.html" data-title="eco dashboard — 전과정 탄소발자국 대시보드">
-            <div class="world-icon" aria-hidden="true">E</div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="eco" data-demo="demos/eco.html" data-title="eco dashboard — 전과정 탄소발자국 대시보드">
+            <div class="pic"><img src="assets/shots/demo-eco.webp" alt="eco dashboard 데모 화면" loading="lazy" decoding="async" /></div>
             <div><h3>eco dashboard <small>PCF · LCA</small></h3><p>프로젝트 × 단위공정 탄소발자국을 정적/동적 모드로 비교하는 분석 대시보드</p><p class="feat">범주 누적 차트 · 검색·정렬·CSV · 상세 팝업</p></div>
-            <div class="go"><span class="btn btn-sm">열어 보기</span></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
           </div>
-          <div class="world" tabindex="0" role="button" data-demo-id="audit" data-demo="demos/audit.html" data-title="audit dashboard — 부적합·시정조치 현황">
-            <div class="world-icon" aria-hidden="true">A</div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="audit" data-demo="demos/audit.html" data-title="audit dashboard — 부적합·시정조치 현황">
+            <div class="pic"><img src="assets/shots/demo-audit.webp" alt="audit dashboard 데모 화면" loading="lazy" decoding="async" /></div>
             <div><h3>audit dashboard <small>Finding · CAR</small></h3><p>감사 부적합 사항의 등급별 발생 추이와 시정 조치·통보서 회신 현황</p><p class="feat">월별/분기별 전환 · 완료율 게이지 · 목록 필터</p></div>
-            <div class="go"><span class="btn btn-sm">열어 보기</span></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
           </div>
-          <div class="world" tabindex="0" role="button" data-demo-id="esg" data-demo="demos/esg.html" data-title="ESG dashboard — 협력사 ESG 진단 현황">
-            <div class="world-icon" aria-hidden="true">S</div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="esg" data-demo="demos/esg.html" data-title="ESG dashboard — 협력사 ESG 진단 현황">
+            <div class="pic"><img src="assets/shots/demo-esg.webp" alt="ESG dashboard 데모 화면" loading="lazy" decoding="async" /></div>
             <div><h3>ESG dashboard <small>Supply chain</small></h3><p>협력사 ESG 설문 진도, 영역별 점수, 검증 대기와 리스크 업체를 한눈에</p><p class="feat">설문 레이더 · 등급 분포 · 업체 검색</p></div>
-            <div class="go"><span class="btn btn-sm">열어 보기</span></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" style="padding-top:0;">
+    <section class="section" style="padding-top:0">
       <div class="container">
-        <div class="sec-head"><div><p class="eyebrow">How I work</p><h2 class="h2">일하는 방식</h2></div></div>
+        <div class="sec-head reveal"><div><p class="eyebrow">How I work</p><h2 class="h2">일하는 방식</h2></div></div>
         <div class="principles">
-          <div class="principle reveal"><span class="n">01</span><h3>원본은 건드리지 않는다</h3><p>정적 원본을 보존하고 동적 계산은 별도 테이블 세트에서 수행합니다. 되돌릴 수 있는 구조가 가장 안전합니다.</p></div>
-          <div class="principle reveal"><span class="n">02</span><h3>하나의 쿼리, 두 개의 모드</h3><p>모드마다 쿼리를 복제하지 않고 실행 시점에 테이블만 치환해, 유지보수 비용을 한 곳으로 모읍니다.</p></div>
-          <div class="principle reveal"><span class="n">03</span><h3>실패는 격리한다</h3><p>대량 재계산도 단위별 트랜잭션으로 나눠, 일부가 실패해도 전체가 무너지지 않도록 설계합니다.</p></div>
+          <div class="principle glass reveal"><span class="n">01 — REPRODUCIBLE</span><h3>근거가 남지 않으면 결과가 아니다</h3><p>입력·계수·규칙을 스냅샷으로 남기고 원본은 잠급니다. 정적 원본은 보존하고 동적 계산은 별도 테이블 세트에서 — 되돌릴 수 있는 구조가 가장 안전합니다.</p></div>
+          <div class="principle glass reveal d1"><span class="n">02 — VERIFIED</span><h3>손계산 먼저, 코드는 그 다음</h3><p>검산한 예제를 골든 테스트로 먼저 쓰고 엔진을 맞춥니다. 메뉴마다 실제 브라우저로 100건씩 조작하고, 독립 계산기와 기존 시스템으로 다시 대조합니다.</p></div>
+          <div class="principle glass reveal d2"><span class="n">03 — ISOLATED</span><h3>실패는 격리하고, AI는 확인받는다</h3><p>대량 재계산은 단위별 트랜잭션으로 나눠 일부 실패가 전체로 번지지 않게 합니다. AI의 변경 요청은 사람이 누르는 서명된 실행 카드로만 수행합니다.</p></div>
         </div>
       </div>
     </section>
 
     <section class="cta">
-      <div class="container">
+      <div class="container reveal">
         <p class="eyebrow">Let’s Connect</p>
-        <h2 class="h2">함께 일해요</h2>
-        <p class="lead" style="margin:22px auto 40px;">협업 및 문의는 GitHub 또는 프로젝트 페이지를 통해 연락해 주세요.</p>
-        <a class="btn btn-primary" href="https://github.com/wnmsoso9633-gif" target="_blank" rel="noreferrer">GitHub</a>
+        <h2 class="h2">깊은 곳까지<br /><span class="grad">함께 설계해요</span></h2>
+        <p class="lead">협업·채용 문의는 메일이나 GitHub로 편하게 연락 주세요.</p>
+        <div class="row">
+          <a class="btn btn-primary" href="mailto:wnmsoso9633@gmail.com">메일 보내기 <span class="arr">→</span></a>
+          <a class="btn" href="https://github.com/wnmsoso9633-gif" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <button class="btn" type="button" data-feed>먹이 주기 🐟</button>
+        </div>
       </div>
     </section>
   </main>
@@ -151,19 +242,19 @@
       <iframe title="라이브 데모" src="about:blank" loading="lazy"></iframe>
     </div>
   </div>
-
   <footer class="site-footer">
     <div class="container footer-content">
-      <p>© <span id="year">2026</span> Han Seungho — Portfolio</p>
+      <p>© <span id="year">2026</span> Han Seungho — Built with Three.js · WebGL</p>
       <div class="footer-links">
         <a href="https://github.com/wnmsoso9633-gif" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="mailto:wnmsoso9633@gmail.com">Email</a>
         <a href="projects.html">Projects</a>
-        <a href="demos.html">Demos</a>
         <a href="engineering.html">Notes</a>
       </div>
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
+  <script src="js/ui.js" defer></script>
+  <script type="module" src="js/abyss.js"></script>
 </body>
 </html>

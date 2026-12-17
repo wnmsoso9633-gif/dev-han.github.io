@@ -17,25 +17,56 @@
 탄소·ESG 데이터 플랫폼에서 백엔드와 분석 화면을 개발하고 있습니다.
 ERP·MES·IoT에서 들어오는 데이터를 하나의 기준으로 정리하고, 그 데이터로 제품 탄소발자국(PCF), CBAM, 조직 배출량(OCF)을 계산하는 기능을 만듭니다.
 
-- **Main** — C# · ASP.NET Core · Dapper · SQL
-- **Front** — jQuery · Chart.js 기반 대시보드
-- **Studying** — 로컬 LLM(Ollama), 컴퓨터 비전(YOLO)
+- **Main** — C# · .NET 9 · ASP.NET Core · Dapper · SQL
+- **Latest** — CarbonHub: OCF·CBAM·PCF 통합 탄소관리 플랫폼 + 로컬 LLM 컨설턴트
+- **Front** — htmx · jQuery · Chart.js · Three.js
 
 <br clear="right" />
+
+### Featured — CarbonHub
+
+<img src="assets/shots/dashboard.webp" width="100%" alt="CarbonHub 대시보드 화면" />
+
+컨설팅사가 여러 고객사의 조직 배출량(OCF)·EU CBAM 내재배출량·제품 탄소발자국(PCF)을 입력·산정·검증·보고하는 웹 플랫폼입니다.
+실행마다 입력·계수·규칙을 스냅샷과 SHA-256 해시로 남겨 같은 입력이면 언제나 같은 결과가 나오고, 사내 PC에서 도는 로컬 LLM(Ollama)이 상담과 업무 실행을 돕습니다.
+
+| 지표 | 결과 |
+| --- | --- |
+| 단위 테스트(골든 검산) | 152 / 152 |
+| 메뉴별 E2E (실제 브라우저 조작, 메뉴당 약 100건) | 전 메뉴 100% |
+| AI 문장 → 활동자료 추출 | 100 / 100 |
+| 현실 사례 독립 손계산 | 102 / 102 |
+| 기존 PCF 시스템 동등성 | 108 / 108 |
+
+<table>
+  <tr>
+    <td><img src="assets/shots/ocf.webp" alt="OCF 산정" /></td>
+    <td><img src="assets/shots/cbam.webp" alt="CBAM 산정" /></td>
+    <td><img src="assets/shots/ai-consult.webp" alt="AI 컨설턴트" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>OCF 산정</sub></td>
+    <td align="center"><sub>CBAM 내재배출량</sub></td>
+    <td align="center"><sub>로컬 AI 컨설턴트</sub></td>
+  </tr>
+</table>
 
 ### Tech Stack
 
 | 분야 | 기술 |
 | --- | --- |
-| Backend | C# · ASP.NET Core · Dapper · Java · Spring Boot · Python |
-| Database | MariaDB · MySQL · PostgreSQL · Oracle · SQL Server |
-| Frontend | JavaScript · jQuery · Chart.js · HTML / CSS |
-| AI · Tools | Ollama · YOLO · Git · Visual Studio |
+| Backend | C# · .NET 9 · ASP.NET Core (MVC · Razor Pages) · Dapper · EF Core 9 · Java · Spring Boot · Python |
+| Database | MariaDB · MySQL · PostgreSQL 16 (pgvector, JSONB) · Oracle · SQL Server |
+| Frontend | htmx · JavaScript · jQuery · Chart.js · Three.js (WebGL) · HTML / CSS |
+| AI | Ollama (Qwen3) · bge-m3 임베딩 · RAG · Tool Calling · YOLO |
+| Quality | xUnit 골든 테스트 · Puppeteer E2E · 독립 재계산기 교차 검증 |
+| Tools | Claude Code (AI 페어 프로그래밍) · Docker · Git · Visual Studio · VS Code |
 
 ### Projects
 
 | 프로젝트 | 내용 | 링크 |
 | --- | --- | --- |
+| **CarbonHub 통합 탄소관리 플랫폼** | OCF·CBAM·PCF 산정, 감축 시나리오, 로컬 AI 컨설턴트, 기존 시스템 동등성 검증 | [자세히](https://wnmsoso9633-gif.github.io/dev-han.github.io/projects.html#carbonhub) |
 | **탄소종합솔루션 데이터 기반** | 여러 시스템의 데이터를 공통 기준으로 모으고, PCF·CBAM·OCF가 같은 데이터를 함께 쓰도록 만든 플랫폼 | [데모](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/data.html) |
 | **정적·동적 탄소발자국 비교 대시보드** | 저장된 산정값과 현재 데이터로 다시 계산한 값을 한 화면에서 비교 | [데모](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/eco.html) |
 | **동적 재계산 파이프라인** | 원본은 그대로 두고 계산용 테이블에 재적재·재계산·동기화를 한 번에 처리 | [데모](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/cbam.html) |
@@ -44,14 +75,16 @@ ERP·MES·IoT에서 들어오는 데이터를 하나의 기준으로 정리하�
 | **로컬 LLM 항목 매칭** | Ollama로 데이터를 외부로 보내지 않고 항목 간 유사도를 분석 | — |
 | **YOLO 객체 추적** | 영상 속 객체를 검출하고 추적하는 실습 | [저장소](https://github.com/wnmsoso9633-gif/yolo-object-tracking) |
 
-<sub>데모의 회사·프로젝트 이름과 수치는 모두 일반화한 샘플 데이터입니다.</sub>
+<sub>데모와 화면의 회사·프로젝트 이름과 수치는 모두 일반화한 예시 데이터입니다.</sub>
 
 ### About this repository
 
 포트폴리오 사이트의 소스입니다. 빌드 도구 없이 HTML · CSS · JavaScript로 만들었습니다.
 
-- 배경의 심해 수조는 Canvas로 직접 그립니다. <kbd>F</kbd> 키로 먹이를 줄 수 있습니다.
+- 배경은 **Three.js(WebGL)** 로 실시간 렌더링하는 심해 씬입니다 — 셰이더로 만든 생물발광 해파리, 인스턴스 물고기 떼(boids), 해양 설광, 수면 광선, 해저 지형, 블룸 후처리.
+- 스크롤하면 카메라가 해저까지 내려가고, 마우스를 움직이면 발광 플랑크톤이, 클릭하면 충격파가 생깁니다. <kbd>F</kbd> 키로 먹이를 줄 수 있습니다.
 - `demos/` 폴더의 대시보드 5종은 샘플 데이터로 브라우저에서 바로 동작하며, 차트는 Chart.js를 사용합니다.
+- `assets/shots/` 의 CarbonHub 화면은 로컬에서 실행한 최신 빌드를 캡처한 것입니다.
 
 ### Contact
 

@@ -3,39 +3,96 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="탄소·ESG 데이터 플랫폼, 대시보드, DB 자동화 프로젝트" />
-  <meta name="theme-color" content="#01060c" />
+  <meta name="description" content="CarbonHub 통합 탄소관리 플랫폼, 탄소·ESG 데이터 플랫폼, 대시보드, DB 자동화, 로컬 AI 프로젝트" />
+  <meta name="theme-color" content="#02101a" />
+  <meta property="og:title" content="Projects | Han Seungho" />
+  <meta property="og:description" content="CarbonHub 통합 탄소관리 플랫폼, 탄소·ESG 데이터 플랫폼, 대시보드, DB 자동화, 로컬 AI 프로젝트" />
+  <meta property="og:image" content="assets/shots/dashboard.webp" />
   <title>Projects | Han Seungho</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%235ff2e6'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
-<body>
-  <canvas id="tank" aria-hidden="true"></canvas>
+<body data-scene="sub">
+  <canvas id="abyss" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="depth" aria-hidden="true"><span>DEPTH</span><div class="depth-track"><i data-depth-bar></i></div><b><span data-depth>0200</span>m</b></div>
 
   <header class="site-header">
     <div class="container header-inner">
-      <nav class="nav nav-l"><a href="index.html">Home</a><a href="about.html">About</a></nav>
-      <a href="index.html" class="logo"><span class="logo-dot" aria-hidden="true"></span>DEV<i>·</i>HAN</a>
-      <nav class="nav nav-r"><a href="projects.html" class="active">Projects</a><a href="demos.html">Demos</a><a href="engineering.html">Engineering</a></nav>
+      <a href="index.html" class="logo" aria-label="홈"><span class="logo-mark" aria-hidden="true"></span>DEV<i>·</i>HAN</a>
+      <nav class="nav" aria-label="주 메뉴"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" class="active" aria-current="page">Projects</a><a href="demos.html">Demos</a><a href="engineering.html">Engineering</a></nav>
+      <a class="header-cta" href="mailto:wnmsoso9633@gmail.com">CONTACT ↗</a>
       <button class="nav-toggle" type="button" aria-label="메뉴" aria-expanded="false"><span></span></button>
     </div>
-    <nav class="menu" aria-label="모바일 메뉴"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" class="active">Projects</a><a href="demos.html">Demos</a><a href="engineering.html">Engineering</a></nav>
+    <nav class="menu" aria-label="모바일 메뉴"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" class="active" aria-current="page">Projects</a><a href="demos.html">Demos</a><a href="engineering.html">Engineering</a></nav>
   </header>
 
   <main>
+
     <section class="page-head">
       <div class="container">
-        <p class="eyebrow">Projects</p>
-        <h1>프로젝트</h1>
-        <p>역할과 설계 판단을 중심으로 정리했습니다. 회사 내부 데이터·테이블명·고객 정보는 일반화해서 표기했습니다.</p>
+        <p class="eyebrow reveal">Projects</p>
+        <h1 class="reveal">프로젝트</h1>
+        <p class="reveal d1">역할과 설계 판단을 중심으로 정리했습니다. 회사 내부 데이터·테이블명·고객 정보는 일반화했고, 화면의 회사·수치는 모두 예시 데이터입니다.</p>
       </div>
     </section>
 
-    <section class="section" style="padding-top:40px;">
+    <section class="section" id="carbonhub" style="padding-top:50px">
       <div class="container">
-        <div class="filters">
+        <div class="sec-head reveal">
+          <div><p class="eyebrow">00 · Featured · Latest</p><h2 class="h2">CarbonHub — 통합 탄소관리 플랫폼</h2><p class="lead">OCF · CBAM · PCF + 로컬 AI 컨설턴트. 설계 → 구현 → 메뉴별 100건 시험 → 기존 시스템 동등성 검증까지.</p></div>
+        </div>
+        <div class="feature glass reveal">
+          <div data-showcase>
+            <div class="stage"><div class="device">
+              <div class="device-bar"><i></i><i></i><i></i><span class="url">localhost:5080 — CarbonHub</span></div>
+              <div class="screen" title="클릭해서 크게 보기"><img src="assets/shots/dashboard.webp" alt="CarbonHub 대시보드 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/ocf.webp" alt="CarbonHub OCF 산정 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/cbam.webp" alt="CarbonHub CBAM 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/pcf.webp" alt="CarbonHub PCF 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/ai-consult.webp" alt="CarbonHub AI 컨설턴트 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/simulation.webp" alt="CarbonHub 감축 시나리오 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/ai-model.webp" alt="CarbonHub 로컬 AI 모델 화면" loading="lazy" decoding="async" width="1600" height="1000" /><img src="assets/shots/audit.webp" alt="CarbonHub 감사 로그 화면" loading="lazy" decoding="async" width="1600" height="1000" /></div>
+            </div></div>
+            <div class="tabs" role="tablist" aria-label="CarbonHub 화면"><button class="tab" type="button" role="tab" data-cap='<b>대시보드</b> — 시작하기 진행률, 조직 현황(사업장·배출원·활동자료·승인 대기), 로컬 AI 상태를 한 화면에'>대시보드<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>조직 배출량(OCF)</b> — 산정 전 준비 점검, 부족한 계수 자동 보완, Scope 1·2·3 산정과 스냅샷 이력'>OCF 산정<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>CBAM 내재배출량</b> — 설비·제품별 직접·간접 SEE, 전구물질, 공제 항목까지 EU 2023/956 기준으로'>CBAM<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>제품 탄소발자국(PCF)</b> — ISO 14067, BOM·공급사 1차 데이터·ecoinvent 2차 DB, 질량 할당'>PCF<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>로컬 AI 컨설턴트</b> — 지식 문서 RAG 상담, "입력해 줘·산정해 줘"는 서명된 실행 카드로'>AI 컨설턴트<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>감축 시나리오</b> — 기준 산정 스냅샷 위에 연료 전환·감축률을 덮어 재계산하고 비교'>감축 시나리오<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>AI 지식 모델</b> — Ollama 모델 구성 선택·자동 설치, 임베딩(bge-m3), 학습 데이터 내보내기'>로컬 AI 모델<i class="prog"></i></button><button class="tab" type="button" role="tab" data-cap='<b>감사 로그</b> — SaveChanges 인터셉터가 남긴 변경 전→후 값을 필드 단위로 조회'>감사 로그<i class="prog"></i></button></div>
+            <p class="shot-cap" aria-live="polite"></p>
+          </div>
+          <div class="f-copy">
+            <span class="badge">LOCAL BUILD · 실제 실행 화면</span>
+            <h3>측정한 규모와 품질</h3>
+            <p>C# 14,796줄 · Razor 화면 40개 · 엔터티 67종 · EF 마이그레이션 13개 · E2E 스크립트 23개 · 화면별 사용법 34종 · 사용법 동영상 5편.</p>
+            <div class="metrics">
+              <div><b>152<small>/152</small></b><span>단위 테스트(골든 검산) 통과</span></div>
+              <div><b>100<small>%</small></b><span>메뉴별 E2E · 메뉴당 약 100건</span></div>
+              <div><b>100<small>/100</small></b><span>AI 문장 → 활동자료 추출</span></div>
+              <div><b>102<small>/102</small></b><span>현실 사례 독립 손계산 일치</span></div>
+              <div><b>108<small>/108</small></b><span>기존 PCF 시스템 동등성</span></div>
+              <div><b>40<small> 화면</small></b><span>C# 14.8k줄 · 엔터티 67종</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow glass reveal" aria-label="아키텍처">
+          <div><b>WEB</b><span>Razor Pages 40화면 · htmx 부분 갱신 · 튜토리얼·화면 사용법</span></div>
+          <div><b>INFRA</b><span>EF Core · 산정 서비스(입력 수집 → 엔진 → 스냅샷) · 엑셀 · 연계 · 감사</span></div>
+          <div><b>DOMAIN</b><span>순수 C# 산정 엔진 — DB·프레임워크 무의존, 줄마다 trace</span></div>
+          <div><b>DATA</b><span>PostgreSQL 16 · JSONB 스냅샷 · numeric(38,20) · pgvector</span></div>
+          <div><b>AI</b><span>Ollama Qwen3 4B · bge-m3 · RAG · Tool Calling · 실행 카드</span></div>
+        </div>
+
+        <div class="gallery reveal"><button type="button" data-zoom="assets/shots/dashboard.webp" data-cap="CarbonHub — 대시보드"><img src="assets/shots/dashboard.webp" alt="CarbonHub 대시보드" loading="lazy" decoding="async" /><span>대시보드</span></button><button type="button" data-zoom="assets/shots/ocf.webp" data-cap="CarbonHub — OCF 산정"><img src="assets/shots/ocf.webp" alt="CarbonHub OCF 산정" loading="lazy" decoding="async" /><span>OCF 산정</span></button><button type="button" data-zoom="assets/shots/cbam.webp" data-cap="CarbonHub — CBAM"><img src="assets/shots/cbam.webp" alt="CarbonHub CBAM" loading="lazy" decoding="async" /><span>CBAM</span></button><button type="button" data-zoom="assets/shots/pcf.webp" data-cap="CarbonHub — PCF"><img src="assets/shots/pcf.webp" alt="CarbonHub PCF" loading="lazy" decoding="async" /><span>PCF</span></button><button type="button" data-zoom="assets/shots/ai-consult.webp" data-cap="CarbonHub — AI 컨설턴트"><img src="assets/shots/ai-consult.webp" alt="CarbonHub AI 컨설턴트" loading="lazy" decoding="async" /><span>AI 컨설턴트</span></button><button type="button" data-zoom="assets/shots/simulation.webp" data-cap="CarbonHub — 감축 시나리오"><img src="assets/shots/simulation.webp" alt="CarbonHub 감축 시나리오" loading="lazy" decoding="async" /><span>감축 시나리오</span></button><button type="button" data-zoom="assets/shots/ai-model.webp" data-cap="CarbonHub — 로컬 AI 모델"><img src="assets/shots/ai-model.webp" alt="CarbonHub 로컬 AI 모델" loading="lazy" decoding="async" /><span>로컬 AI 모델</span></button><button type="button" data-zoom="assets/shots/audit.webp" data-cap="CarbonHub — 감사 로그"><img src="assets/shots/audit.webp" alt="CarbonHub 감사 로그" loading="lazy" decoding="async" /><span>감사 로그</span></button><button type="button" data-zoom="assets/shots/bom.webp" data-cap="CarbonHub — 제품·BOM"><img src="assets/shots/bom.webp" alt="CarbonHub 제품·BOM" loading="lazy" decoding="async" /><span>제품·BOM</span></button><button type="button" data-zoom="assets/shots/methods.webp" data-cap="CarbonHub — 산정 기준"><img src="assets/shots/methods.webp" alt="CarbonHub 산정 기준" loading="lazy" decoding="async" /><span>산정 기준</span></button></div>
+
+        <div class="principles" style="margin-top:18px">
+          <div class="principle glass reveal"><span class="n">FEATURES</span><h3>세 가지 산정 + 시뮬레이션</h3><p><strong>OCF</strong> GHG Protocol·IPCC 2006 Scope 1·2·3, 부족 계수 자동 보완 · <strong>CBAM</strong> EU 2023/956·2025/2547 설비·제품별 SEE, 전구물질, 공제, 인증서 비용 · <strong>PCF</strong> ISO 14067, BOM·공급사 1차·ecoinvent 2차, 질량 할당 · 기준 스냅샷 위 시나리오 재계산.</p></div>
+          <div class="principle glass reveal d1"><span class="n">SECURITY</span><h3>다중 조직 · 승인 · 감사</h3><p>전역 쿼리 필터로 조직 격리, RBAC 권한 매트릭스, Security Stamp 세션 재검증, DataProtection으로 비밀값·실행 토큰 보호. 입력자 → 승인자 → 확정(실행자 ≠ 확정자), 필드 단위 감사 로그.</p></div>
+          <div class="principle glass reveal d2"><span class="n">METHOD</span><h3>시험이 곧 사용법이 되도록</h3><p>가상 고객사에 주제가 다른 100개 데이터셋을 만들어 메뉴마다 실제 브라우저로 시험하고, 그 조작을 그대로 녹화해 사용법 동영상과 PDF 설명서로 만들었습니다. Claude Code와 AI 페어 프로그래밍 — 요구사항·의사결정·검수는 사람이.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:20px">
+      <div class="container">
+        <div class="sec-head reveal"><div><p class="eyebrow">Work</p><h2 class="h2">실무 · 기타 프로젝트</h2></div></div>
+        <div class="filters reveal">
           <button class="chip on" data-filter="all" type="button">All</button>
           <button class="chip" data-filter="platform" type="button">Platform</button>
           <button class="chip" data-filter="backend" type="button">Backend</button>
@@ -43,85 +100,101 @@
           <button class="chip" data-filter="automation" type="button">Automation</button>
           <button class="chip" data-filter="ai" type="button">AI</button>
         </div>
-        <div class="shop">
-        <article class="item reveal" data-tags="platform backend">
-          <div class="art" data-species="lantern"><span class="cat">Platform</span><span class="no">01</span></div>
-          <div class="meta">
-            <div class="tags"><span>Platform</span><span>Backend</span></div>
-            <h3>탄소종합솔루션 — 공통기준 데이터 파운데이션</h3>
-            <p class="sum">인터페이스로 들어오는 이기종 데이터를 하나의 공통기준으로 모으고, PCF·CBAM·OCF가 각자의 산정 기준으로 같은 데이터를 재사용하도록 만든 데이터 기반 플랫폼.</p>
-          <div class="actions"><a href="demos.html#demo-data" class="demo-link">data dashboard 라이브 데모</a></div>
-          <details class="more"><summary>View details</summary>
+        <div class="cards">
+          <article class="card glass reveal" data-tags="platform backend">
+            <div class="thumb"><img src="assets/shots/demo-data.webp" alt="data dashboard 화면" loading="lazy" decoding="async" /><span class="no">01</span></div>
             <div class="body">
-              <h4>Role</h4><ul><li>MES · LOT · BOM · FEMS 데이터 영역의 설계와 개발</li></ul>
-              <h4>Highlights</h4><ul><li><strong>MES · LOT</strong> — 테이블을 분석해 키 체계를 연결하고, 실제 산정 값이 담기는 테이블이 정합성을 유지한 채 갱신되는 흐름을 구현</li><li><strong>BOM</strong> — 테이블 설계부터 기존 프로세스에 자연스럽게 통합되는 개발까지 end-to-end로 수행</li><li><strong>FEMS</strong> — 실시간 유입 데이터를 운영 테이블에 연결·저장하고, 월 단위 값은 덮어쓰지 않고 누적 반영</li></ul>
-              <div class="stack"><span>C#</span><span>ASP.NET</span><span>Dapper</span><span>MariaDB</span><span>jQuery</span></div>
+              <div class="tags"><span>Platform</span><span>Backend</span></div>
+              <h3>탄소종합솔루션 — 공통기준 데이터 파운데이션</h3>
+              <p>인터페이스로 들어오는 이기종 데이터를 하나의 공통기준으로 모으고, PCF·CBAM·OCF가 각자의 산정 기준으로 같은 데이터를 재사용하도록 만든 데이터 기반 플랫폼.</p>
+              <div class="actions"><a class="link-u" href="demos.html#demo-data">data dashboard 데모 →</a></div>
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>MES · LOT · BOM · FEMS 데이터 영역의 설계와 개발</li></ul>
+                <h4>Highlights</h4><ul><li><strong>MES · LOT</strong> — 테이블을 분석해 키 체계를 연결하고, 실제 산정 값이 담기는 테이블이 정합성을 유지한 채 갱신되는 흐름을 구현</li><li><strong>BOM</strong> — 테이블 설계부터 기존 프로세스에 자연스럽게 통합되는 개발까지 end-to-end로 수행</li><li><strong>FEMS</strong> — 실시간 유입 데이터를 운영 테이블에 연결·저장하고, 월 단위 값은 덮어쓰지 않고 누적 반영</li></ul>
+                <h4>Stack</h4><div class="chips"><span>C#</span><span>ASP.NET</span><span>Dapper</span><span>MariaDB</span><span>jQuery</span></div>
+              </div></details>
             </div>
-          </details>
-          </div>
-        </article>
-        <article class="item reveal" data-tags="dashboard frontend backend">
-          <div class="art" data-species="angler"><span class="ribbon-tag">NEW</span><span class="cat">Dashboard</span><span class="no">02</span></div>
-          <div class="meta">
-            <div class="tags"><span>Dashboard</span><span>Frontend</span><span>Backend</span></div>
-            <h3>정적·동적 탄소발자국 비교 대시보드</h3>
-            <p class="sum">저장된 산정값(정적)과 현재 데이터로 재계산한 값(동적)을 한 화면에서 비교하고, 전 프로젝트를 하나의 시야로 집계하는 분석 대시보드.</p>
-          <div class="actions"><a href="demos.html#demo-eco" class="demo-link">eco dashboard 라이브 데모</a></div>
-          <details class="more"><summary>View details</summary>
+          </article>
+          <article class="card glass reveal" data-tags="frontend backend">
+            <div class="thumb"><img src="assets/shots/demo-eco.webp" alt="eco dashboard 화면" loading="lazy" decoding="async" /><span class="no">02</span></div>
             <div class="body">
-              <h4>Role</h4><ul><li>화면 · 조회/재계산 API 설계 및 구현</li></ul>
-              <h4>Highlights</h4><ul><li>모드 전환 한 번으로 KPI · 범주별 차트 · 레이더 · 상세 표를 <strong>동일한 구성으로 비교</strong></li><li><strong>전체 프로젝트 뷰</strong> — 프로젝트 × 단위공정 매트릭스, 범주 누적 막대, 도넛, 검색 · 정렬 · CSV 내보내기</li><li>동적 모드는 <strong>대상 연도·기간에 해당하는 프로젝트만</strong> 허용 — 화면 제어와 서버 검증을 같은 기준으로 이중화</li><li>편차가 큰 지표는 축소 표시하고 범례로 근거를 명시해, 왜곡 없이 가독성을 확보</li></ul>
-              <div class="stack"><span>ASP.NET Core</span><span>Dapper</span><span>MariaDB</span><span>jQuery</span><span>Chart.js</span></div>
+              <div class="tags"><span>Dashboard</span><span>Frontend</span><span>Backend</span></div>
+              <h3>정적·동적 탄소발자국 비교 대시보드</h3>
+              <p>저장된 산정값(정적)과 현재 데이터로 재계산한 값(동적)을 한 화면에서 비교하고, 전 프로젝트를 하나의 시야로 집계하는 분석 대시보드.</p>
+              <div class="actions"><a class="link-u" href="demos.html#demo-eco">eco dashboard 데모 →</a></div>
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>화면 · 조회/재계산 API 설계 및 구현</li></ul>
+                <h4>Highlights</h4><ul><li>모드 전환 한 번으로 KPI · 범주별 차트 · 레이더 · 상세 표를 <strong>동일한 구성으로 비교</strong></li><li><strong>전체 프로젝트 뷰</strong> — 프로젝트 × 단위공정 매트릭스, 범주 누적 막대, 도넛, 검색 · 정렬 · CSV 내보내기</li><li>동적 모드는 <strong>대상 연도·기간에 해당하는 프로젝트만</strong> 허용 — 화면 제어와 서버 검증을 같은 기준으로 이중화</li><li>편차가 큰 지표는 축소 표시하고 범례로 근거를 명시해, 왜곡 없이 가독성을 확보</li></ul>
+                <h4>Stack</h4><div class="chips"><span>ASP.NET Core</span><span>Dapper</span><span>MariaDB</span><span>jQuery</span><span>Chart.js</span></div>
+              </div></details>
             </div>
-          </details>
-          </div>
-        </article>
-        <article class="item reveal" data-tags="backend automation">
-          <div class="art" data-species="hatchet"><span class="cat">Pipeline</span><span class="no">03</span></div>
-          <div class="meta">
-            <div class="tags"><span>Backend</span><span>Automation</span></div>
-            <h3>동적 재계산 파이프라인 & 테이블 동기화</h3>
-            <p class="sum">정적 원본을 보존한 채 동적 계산용 테이블 세트에 데이터를 재적재하고, 산정·기여도 갱신까지 한 번에 처리하는 재계산 파이프라인.</p>
-          <div class="actions"><a href="demos.html#demo-cbam" class="demo-link">cbam dashboard 라이브 데모</a></div>
-          <details class="more"><summary>View details</summary>
+          </article>
+          <article class="card glass reveal" data-tags="backend automation">
+            <div class="thumb"><img src="assets/shots/demo-cbam.webp" alt="cbam dashboard 화면" loading="lazy" decoding="async" /><span class="no">03</span></div>
             <div class="body">
-              <h4>Role</h4><ul><li>재저장 로직 리팩토링, SQL 치환, 동기화 기능 설계 · 구현</li></ul>
-              <h4>Highlights</h4><ul><li>적재 → 산정 데이터 재생성 → 운송 합산 → 기여도 갱신을 <strong>단일 트랜잭션</strong>으로 보장</li><li>정적/동적 쿼리를 한 벌로 유지하는 <strong>SQL 테이블명 자동 치환</strong></li><li>원본 ↔ 동적 테이블 동기화 — 기존 값은 덮어쓰지 않고 <strong>비어 있는 값만 채우는 규칙</strong>(예외 컬럼 설정 가능)</li><li>전체 프로젝트 재계산은 서버에서 단위공정별로 격리 실행 — 일부가 실패해도 나머지는 계속 진행</li></ul>
-              <div class="stack"><span>C#</span><span>Dapper</span><span>MariaDB</span><span>Transaction</span><span>SQL</span></div>
+              <div class="tags"><span>Backend</span><span>Automation</span></div>
+              <h3>동적 재계산 파이프라인 & 테이블 동기화</h3>
+              <p>정적 원본을 보존한 채 동적 계산용 테이블 세트에 데이터를 재적재하고, 산정·기여도 갱신까지 한 번에 처리하는 재계산 파이프라인.</p>
+              <div class="actions"><a class="link-u" href="demos.html#demo-cbam">cbam dashboard 데모 →</a></div>
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>재저장 로직 리팩토링, SQL 치환, 동기화 기능 설계 · 구현</li></ul>
+                <h4>Highlights</h4><ul><li>적재 → 산정 데이터 재생성 → 운송 합산 → 기여도 갱신을 <strong>단일 트랜잭션</strong>으로 보장</li><li>정적/동적 쿼리를 한 벌로 유지하는 <strong>SQL 테이블명 자동 치환</strong></li><li>원본 ↔ 동적 테이블 동기화 — 기존 값은 덮어쓰지 않고 <strong>비어 있는 값만 채우는 규칙</strong>(예외 컬럼 설정 가능)</li><li>전체 프로젝트 재계산은 서버에서 단위공정별로 격리 실행 — 일부가 실패해도 나머지는 계속 진행</li></ul>
+                <h4>Stack</h4><div class="chips"><span>C#</span><span>Dapper</span><span>MariaDB</span><span>Transaction</span><span>SQL</span></div>
+              </div></details>
             </div>
-          </details>
-          </div>
-        </article>
-        <article class="item reveal" data-tags="automation">
-          <div class="art" data-species="viper"><span class="cat">Automation</span><span class="no">04</span></div>
-          <div class="meta">
-            <div class="tags"><span>Automation</span></div>
-            <h3>멀티 DB 스키마 동기화 & SQL 실행기</h3>
-            <p class="sum">다중 데이터베이스의 스키마 차이를 비교·식별하고, 검증된 스크립트를 일괄 실행해 환경 간 불일치를 줄이는 운영 유틸리티.</p>
-          <details class="more"><summary>View details</summary>
+          </article>
+          <article class="card glass reveal" data-tags="frontend">
+            <div class="thumb"><img src="assets/shots/demo-audit.webp" alt="audit dashboard 화면" loading="lazy" decoding="async" /><span class="no">04</span></div>
             <div class="body">
-              <h4>Role</h4><ul><li>설계 및 구현</li></ul>
-              <h4>Highlights</h4><ul><li>여러 DB 간 스키마 차이를 비교해 <strong>동기화 대상을 자동 식별</strong></li><li>검증한 스크립트를 다수 DB에 일괄 적용해 반복 작업과 휴먼 에러를 감소</li></ul>
-              <div class="stack"><span>SQL</span><span>PostgreSQL</span><span>Oracle</span><span>MariaDB</span></div>
+              <div class="tags"><span>Dashboard</span><span>Frontend</span></div>
+              <h3>감사 · 협력사 ESG 현황 대시보드</h3>
+              <p>감사 부적합·시정조치 추이와 협력사 ESG 진단 결과(설문 진도·영역별 점수·리스크 업체)를 한눈에 보는 대시보드 2종.</p>
+              <div class="actions"><a class="link-u" href="demos.html#demo-audit">audit 데모 →</a><a class="link-u" href="demos.html#demo-esg">ESG 데모 →</a></div>
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>대시보드 화면 설계 및 구현</li></ul>
+                <h4>Highlights</h4><ul><li>월별/분기별 전환, 완료율 게이지, 목록 필터</li><li>설문 레이더 · 등급 분포 · 업체 검색</li></ul>
+                <h4>Stack</h4><div class="chips"><span>jQuery</span><span>Chart.js</span><span>ASP.NET</span></div>
+              </div></details>
             </div>
-          </details>
-          </div>
-        </article>
-        <article class="item reveal" data-tags="ai">
-          <div class="art" data-species="jelly"><span class="cat">AI</span><span class="no">05</span></div>
-          <div class="meta">
-            <div class="tags"><span>AI</span><span>Web</span></div>
-            <h3>로컬 LLM 기반 항목 유사도 매칭</h3>
-            <p class="sum">외부로 데이터를 보내지 않고 로컬 모델(Ollama)로 감사·데이터 항목 간 유사도를 분석 — 보안을 유지한 AI 매칭.</p>
-          <details class="more"><summary>View details</summary>
+          </article>
+          <article class="card glass reveal" data-tags="automation">
+            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="32" cy="14" rx="18" ry="6"/><path d="M14 14v12c0 3.3 8 6 18 6s18-2.7 18-6V14"/><path d="M14 26v12c0 3.3 8 6 18 6s18-2.7 18-6V26"/><path d="M14 38v12c0 3.3 8 6 18 6s18-2.7 18-6V38" stroke-dasharray="3 3"/></svg><span class="no">05</span></div>
             <div class="body">
-              <h4>Role</h4><ul><li>기능 설계 및 구현</li></ul>
-              <h4>Highlights</h4><ul><li><strong>데이터가 외부로 나가지 않는</strong> 로컬 추론 구조</li><li>웹 화면과 연동해 유사 항목 매칭 결과를 바로 확인</li></ul>
-              <div class="stack"><span>Ollama</span><span>LLM</span><span>Web</span></div>
+              <div class="tags"><span>Automation</span><span>Database</span></div>
+              <h3>멀티 DB 스키마 동기화 & SQL 실행기</h3>
+              <p>다중 데이터베이스의 스키마 차이를 비교·식별하고, 검증된 스크립트를 일괄 실행해 환경 간 불일치를 줄이는 운영 유틸리티.</p>
+              
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>설계 및 구현</li></ul>
+                <h4>Highlights</h4><ul><li>여러 DB 간 스키마 차이를 비교해 <strong>동기화 대상을 자동 식별</strong></li><li>검증한 스크립트를 다수 DB에 일괄 적용해 반복 작업과 휴먼 에러를 감소</li></ul>
+                <h4>Stack</h4><div class="chips"><span>SQL</span><span>PostgreSQL</span><span>Oracle</span><span>MariaDB</span></div>
+              </div></details>
             </div>
-          </details>
-          </div>
-        </article>
+          </article>
+          <article class="card glass reveal" data-tags="ai">
+            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="32" cy="32" r="8"/><circle cx="12" cy="16" r="4"/><circle cx="52" cy="16" r="4"/><circle cx="12" cy="48" r="4"/><circle cx="52" cy="48" r="4"/><path d="M15 19l11 8M49 19l-11 8M15 45l11-8M49 45l-11-8"/></svg><span class="no">06</span></div>
+            <div class="body">
+              <div class="tags"><span>AI</span><span>Local LLM</span></div>
+              <h3>로컬 LLM 기반 항목 유사도 매칭</h3>
+              <p>외부로 데이터를 보내지 않고 로컬 모델(Ollama)로 감사·데이터 항목 간 유사도를 분석 — 보안을 유지한 AI 매칭.</p>
+              
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>기능 설계 및 구현</li></ul>
+                <h4>Highlights</h4><ul><li><strong>데이터가 외부로 나가지 않는</strong> 로컬 추론 구조</li><li>웹 화면과 연동해 유사 항목 매칭 결과를 바로 확인</li></ul>
+                <h4>Stack</h4><div class="chips"><span>Ollama</span><span>LLM</span><span>Web</span></div>
+              </div></details>
+            </div>
+          </article>
+          <article class="card glass reveal" data-tags="ai">
+            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="8" y="12" width="48" height="40" rx="4"/><rect x="18" y="22" width="14" height="16" stroke-dasharray="3 2"/><rect x="36" y="28" width="12" height="12" stroke-dasharray="3 2"/><path d="M18 20h8M36 26h8"/></svg><span class="no">07</span></div>
+            <div class="body">
+              <div class="tags"><span>AI</span><span>Vision</span></div>
+              <h3>YOLO 객체 검출 · 추적</h3>
+              <p>영상 속 객체를 검출하고 프레임 간 추적하는 컴퓨터 비전 실습 프로젝트.</p>
+              <div class="actions"><a class="link-u" href="https://github.com/wnmsoso9633-gif/yolo-object-tracking" target="_blank" rel="noreferrer">GitHub 저장소 ↗</a></div>
+              
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -129,16 +202,17 @@
 
   <footer class="site-footer">
     <div class="container footer-content">
-      <p>© <span id="year">2026</span> Han Seungho — Portfolio</p>
+      <p>© <span id="year">2026</span> Han Seungho — Built with Three.js · WebGL</p>
       <div class="footer-links">
         <a href="https://github.com/wnmsoso9633-gif" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="mailto:wnmsoso9633@gmail.com">Email</a>
         <a href="projects.html">Projects</a>
-        <a href="demos.html">Demos</a>
         <a href="engineering.html">Notes</a>
       </div>
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
+  <script src="js/ui.js" defer></script>
+  <script type="module" src="js/abyss.js"></script>
 </body>
 </html>
