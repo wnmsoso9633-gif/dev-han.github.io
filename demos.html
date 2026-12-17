@@ -38,7 +38,7 @@
       <div class="container">
         <p class="eyebrow reveal">Live Demos</p>
         <h1 class="reveal">라이브 데모</h1>
-        <p class="reveal d1">브라우저에서 바로 실행되는 데모입니다. <strong>블랙박스 차량 검출</strong>과 <strong>문서 Q&amp;A</strong>는 모델까지 브라우저 안에서 돌아가 영상·문서가 기기 밖으로 나가지 않고, <strong>탄소 산정 계산기 3종</strong>은 공개 문헌 수준의 예시 계수와 가상 데이터로 만들었습니다. API는 Docker로 띄우면 문서 화면에서 바로 호출할 수 있습니다.</p>
+        <p class="reveal d1">브라우저에서 바로 실행되는 데모입니다. <strong>블랙박스 차량 검출</strong>과 <strong>문서 Q&amp;A</strong>는 모델까지 브라우저 안에서 돌아가 영상·문서가 기기 밖으로 나가지 않고, <strong>탄소 산정 계산기 3종</strong>은 공개 문헌 수준의 예시 계수와 가상 데이터로, <strong>탄소·ESG 대시보드 5종</strong>은 실무에서 다룬 화면 구성을 일반화해 가상 데이터로 다시 만들었습니다. API는 Docker로 띄우면 문서 화면에서 바로 호출할 수 있습니다.</p>
       </div>
     </section>
     <section class="section" style="padding-top:50px">
@@ -72,6 +72,31 @@
           <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="pcf" data-demo="demos/pcf.html" data-title="footprint.studio — 제품 탄소발자국 what-if">
             <div class="pic"><img src="assets/shots/demo-pcf.webp" alt="footprint.studio 데모 화면" loading="lazy" decoding="async" /></div>
             <div><h3>footprint.studio <small>PCF · LCA</small></h3><p>전과정 인벤토리로 기능 단위당 탄소발자국을 구하고, 재생원료·재생에너지·운송수단 what-if를 비교</p><p class="feat">시스템 경계 · 공통 전력 배분 · 핫스팟 · 시나리오 비교</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="cbam" data-demo="demos/cbam.html" data-title="cbam console — CBAM 내재배출량 정적·동적 비교">
+            <div class="pic"><img src="assets/shots/demo-cbam.webp" alt="cbam console 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>cbam console <small>CBAM · SEE</small></h3><p>저장된 내재배출량(정적)과 최신 데이터 재계산값(동적)을 비교하고 변경 이력을 추적하는 대시보드 화면 구성</p><p class="feat">자동 재계산 · 변경 이력 · 활동자료 드릴다운</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="data" data-demo="demos/data.html" data-title="data console — 통합 데이터 대시보드">
+            <div class="pic"><img src="assets/shots/demo-data.webp" alt="data console 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>data console <small>ERP · MES · IoT</small></h3><p>ERP·MES·IoT 데이터 연동 파이프라인과 사업장별 생산·에너지 실적 통합 대시보드 화면 구성</p><p class="feat">연동 설정 · 주기 동기화 · 월별 추이</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="eco" data-demo="demos/eco.html" data-title="footprint console — 전과정 탄소발자국 대시보드">
+            <div class="pic"><img src="assets/shots/demo-eco.webp" alt="footprint console 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>footprint console <small>PCF · LCA</small></h3><p>프로젝트 × 단위공정 탄소발자국을 정적/동적 모드로 비교하는 분석 대시보드 화면 구성</p><p class="feat">범주 누적 차트 · 검색·정렬·CSV · 상세 팝업</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="audit" data-demo="demos/audit.html" data-title="audit console — 부적합·시정조치 현황">
+            <div class="pic"><img src="assets/shots/demo-audit.webp" alt="audit console 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>audit console <small>Finding · CAR</small></h3><p>감사 부적합 사항의 등급별 발생 추이와 시정 조치·통보서 회신 현황 대시보드 화면 구성</p><p class="feat">월별/분기별 전환 · 완료율 게이지 · 목록 필터</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="esg" data-demo="demos/esg.html" data-title="ESG console — 협력사 ESG 진단 현황">
+            <div class="pic"><img src="assets/shots/demo-esg.webp" alt="ESG console 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>ESG console <small>Supply chain</small></h3><p>협력사 ESG 설문 진도, 영역별 점수, 검증 대기와 리스크 업체를 한눈에 보는 대시보드 화면 구성</p><p class="feat">설문 레이더 · 등급 분포 · 업체 검색</p></div>
             <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
           </div>
         </div>
