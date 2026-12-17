@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="브라우저에서 바로 동작하는 탄소·ESG 대시보드 데모 5종" />
+  <meta name="description" content="브라우저에서 바로 동작하는 탄소 산정 계산기 3종과 탄소·ESG 대시보드 데모 5종" />
   <meta name="theme-color" content="#02101a" />
   <meta property="og:title" content="Live Demos | Han Seungho" />
-  <meta property="og:description" content="브라우저에서 바로 동작하는 탄소·ESG 대시보드 데모 5종" />
+  <meta property="og:description" content="브라우저에서 바로 동작하는 탄소 산정 계산기 3종과 탄소·ESG 대시보드 데모 5종" />
   <meta property="og:image" content="assets/shots/dashboard.webp" />
   <title>Live Demos | Han Seungho</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%235ff2e6'/%3E%3C/svg%3E" />
@@ -38,12 +38,27 @@
       <div class="container">
         <p class="eyebrow reveal">Live Demos</p>
         <h1 class="reveal">라이브 데모</h1>
-        <p class="reveal d1">실무에서 만든 탄소·ESG 대시보드 화면을 브라우저만으로 돌아가도록 다시 구성했습니다. 필터·모드 전환·차트·표·CSV 내보내기까지 실제로 동작하며, 고객사·프로젝트명과 수치는 모두 일반화한 샘플 데이터입니다.</p>
+        <p class="reveal d1">실무에서 다룬 OCF·CBAM·PCF 산정을 직접 계산해 볼 수 있는 <strong>계산기 3종</strong>과, 탄소·ESG <strong>대시보드 5종</strong>을 브라우저만으로 돌아가도록 다시 구성했습니다. 계산기는 실무 제품과 별개로 새로 디자인한 UI에 공개 문헌 수준의 예시 계수를 썼고, 사업장·제품·수치는 모두 가상 데이터입니다.</p>
       </div>
     </section>
     <section class="section" style="padding-top:50px">
       <div class="container">
         <div class="demo-list">
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="ocf" data-demo="demos/ocf.html" data-title="scope.lab — 조직 온실가스 인벤토리 계산기">
+            <div class="pic"><img src="assets/shots/demo-ocf.webp" alt="scope.lab 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>scope.lab <small>OCF · Scope 1·2·3</small></h3><p>활동 데이터를 넣으면 순발열량·가스별 계수·GWP로 조직 배출량을 계산하고 Scope·카테고리·월별로 분해</p><p class="feat">사업장 프리셋 · AR5/AR6 전환 · 계산 과정 추적 · CSV</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="cbam-calc" data-demo="demos/cbam-calc.html" data-title="border.ledger — CBAM 내재배출량 & 인증서 비용">
+            <div class="pic"><img src="assets/shots/demo-cbam-calc.webp" alt="border.ledger 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>border.ledger <small>CBAM · SEE · Cost</small></h3><p>공정 연료·전력·전구물질로 제품 단위 내재배출량(SEE)을 구하고, 무상할당 폐지 일정에 따른 CBAM 인증서 비용을 추정</p><p class="feat">워터폴 분해 · ETS 가격 슬라이더 · 연도별 비용 전망</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
+          <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="pcf" data-demo="demos/pcf.html" data-title="footprint.studio — 제품 탄소발자국 what-if">
+            <div class="pic"><img src="assets/shots/demo-pcf.webp" alt="footprint.studio 데모 화면" loading="lazy" decoding="async" /></div>
+            <div><h3>footprint.studio <small>PCF · LCA</small></h3><p>전과정 인벤토리로 기능 단위당 탄소발자국을 구하고, 재생원료·재생에너지·운송수단 what-if를 비교</p><p class="feat">시스템 경계 · 공통 전력 배분 · 핫스팟 · 시나리오 비교</p></div>
+            <div class="go"><span class="btn btn-sm">열어 보기 <span class="arr">→</span></span></div>
+          </div>
           <div class="demo-row glass reveal" tabindex="0" role="button" data-demo-id="cbam" data-demo="demos/cbam.html" data-title="cbam dashboard — CBAM 내재배출량 정적·동적 비교">
             <div class="pic"><img src="assets/shots/demo-cbam.webp" alt="cbam dashboard 데모 화면" loading="lazy" decoding="async" /></div>
             <div><h3>cbam dashboard <small>CBAM · SEE</small></h3><p>저장된 내재배출량(정적)과 최신 데이터 재계산값(동적)을 비교하고 변경 이력을 추적</p><p class="feat">자동 재계산 · 변경 이력 · 활동자료 드릴다운</p></div>

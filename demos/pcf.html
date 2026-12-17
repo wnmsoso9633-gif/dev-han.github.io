@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>footprint.studio · 제품 탄소발자국 시뮬레이터 (Demo)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="assets/lab.css" />
+  <style>
+    :root { --a: #a3e635; --a2: #34d399; --a3: #22d3ee; }
+    .lab-brand i { color: #0d1a05; }
+    .sl { display: grid; grid-template-columns: 1fr 70px; gap: 10px; align-items: center; }
+    .sl output { text-align: right; font-weight: 700; color: var(--a); }
+    .stage { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--c); color: #0b1220; }
+    .delta { font-size: 12px; font-weight: 700; } .delta.dn { color: #34d399; } .delta.up { color: #fb7185; }
+    .hbar { display: flex; height: 26px; border-radius: 8px; overflow: hidden; margin-top: 10px; }
+    .hbar div { transition: flex-grow .5s cubic-bezier(.2,.8,.2,1); min-width: 2px; }
+    .label-card { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 14px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--a) 45%, transparent); background: rgba(163,230,53,.04); }
+    .label-card .seal { width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 18px; line-height: 1.1;
+      background: radial-gradient(circle at 30% 30%, #d9f99d, #65a30d); color: #10200a; box-shadow: 0 0 30px rgba(163,230,53,.3); }
+    .label-card .seal small { display: block; font-size: 9px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="lab-top">
+    <div class="lab-brand"><i>F</i>footprint.studio <small>제품 탄소발자국(PCF) · 전과정 what-if 시뮬레이터</small></div>
+    <span class="badge hot">Interactive</span><span class="badge">ISO 14067 구조 · 예시 계수 · 가상 제품</span>
+  </header>
+
+  <main class="lab">
+    <div class="col">
+      <section class="pane">
+        <h2><span class="step">1</span>제품 · 기능 단위</h2>
+        <div class="row2">
+          <label class="f">제품
+            <select class="in" id="prod"><option value="tumbler">스테인리스 텀블러 500 mL</option><option value="chair">사무용 의자 (메시)</option><option value="shoe">러닝화 1켤레</option></select></label>
+          <label class="f">시스템 경계
+            <span class="seg" id="bound"><button data-b="gate" class="on">Cradle-to-Gate</button><button data-b="grave">Cradle-to-Grave</button></span></label>
+        </div>
+      </section>
+
+      <section class="pane">
+        <h2><span class="step">2</span>전과정 인벤토리 <span class="badge" style="margin-left:auto">기능 단위 1개당</span></h2>
+        <p class="hint">투입량을 바꾸면 기여도와 결과가 즉시 갱신됩니다. 공장 공통 전력은 배분 기준으로 나눠 집니다.</p>
+        <div class="tbl-wrap"><table class="t" id="inv"><thead><tr><th>단계</th><th>항목</th><th class="r">투입량</th><th>단위</th><th class="r">EF (kgCO₂e/단위)</th><th class="r">kgCO₂e</th></tr></thead><tbody></tbody></table></div>
+        <div class="row2" style="margin-top:12px">
+          <label class="f">공장 공통 전력 (MWh / 년)<input class="in num" id="plantE" type="number" min="0" /></label>
+          <label class="f">배분 기준
+            <span class="seg" id="alloc"><button data-a="mass" class="on">질량</button><button data-a="qty">수량</button><button data-a="value">경제적 가치</button></span></label>
+        </div>
+        <p class="note" id="allocNote" style="margin-top:6px"></p>
+      </section>
+
+      <section class="pane">
+        <h2><span class="step">3</span>감축 시나리오 (what-if)</h2>
+        <div class="col" style="gap:10px;margin-top:8px">
+          <label class="f">재생 원료 비율<div class="sl"><input type="range" id="rec" min="0" max="90" value="0" /><output id="recO"></output></div></label>
+          <label class="f">재생에너지 전력 비율<div class="sl"><input type="range" id="re" min="0" max="100" value="0" /><output id="reO"></output></div></label>
+          <label class="f">원료 운송 수단
+            <span class="seg" id="mode"><button data-m="truck" class="on">트럭</button><button data-m="rail">철도</button><button data-m="ship">해상</button></span></label>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="pane">
+        <div class="label-card">
+          <div class="seal"><span><span id="seal">0</span><small>kgCO₂e</small></span></div>
+          <div>
+            <div style="font-size:12px;color:var(--sub)" id="fu">기능 단위</div>
+            <div style="font-size:30px;font-weight:800;letter-spacing:-.02em" class="num"><span id="tot">0</span> <small style="font-size:13px;color:var(--sub);font-weight:500">kgCO₂e</small></div>
+            <div><span class="delta" id="delta"></span> <span class="note" id="base"></span></div>
+          </div>
+        </div>
+        <div class="hbar" id="hbar"></div>
+        <div class="legend" id="leg"></div>
+      </section>
+
+      <section class="pane">
+        <h2>핫스팟 · 기여도 Top 5</h2>
+        <div id="hot" style="margin-top:8px"></div>
+      </section>
+
+      <section class="pane">
+        <h2>시나리오 비교</h2>
+        <div class="chart" id="cmp"></div>
+        <div class="legend" id="cmpLeg"></div>
+      </section>
+      <p class="note">※ 배출계수는 공개 LCA 문헌 수준의 예시값이며 제품·공장은 가상입니다. 시연용으로 인증·표시에 사용할 수 없습니다.</p>
+    </div>
+  </main>
+
+  <script src="assets/lab.js"></script>
+  <script>
+  const { $, $$, fmt, esc } = Lab;
+  const STAGES = { raw: ['원료 채취·가공', '#a3e635'], trans: ['원료 운송', '#22d3ee'], mfg: ['제조', '#34d399'], pack: ['포장', '#fbbf24'], use: ['사용', '#a78bfa'], eol: ['폐기', '#fb7185'] };
+  const MODE = { truck: 0.112, rail: 0.028, ship: 0.016 };       // kgCO2e / t·km
+  const GRID = 0.4567;                                            // kgCO2e / kWh
+  // [stage, name, qty, unit, ef, recEf(재생원료 적용 시 EF) ]
+  const P = {
+    tumbler: { fu: '스테인리스 텀블러 500 mL · 1개', mass: 0.36, qty: 420000, price: 18000, plant: 1150, share: { mass: .22, qty: .35, value: .28 },
+      inv: [['raw', '스테인리스강 (STS304)', 0.30, 'kg', 6.15, 1.9], ['raw', 'PP 뚜껑', 0.045, 'kg', 1.98, 0.6], ['raw', '실리콘 패킹', 0.008, 'kg', 5.2],
+            ['trans', '원료 운송', 0.353 * 0.85, 't·km', 'mode'], ['mfg', '프레스·용접 전력', 1.9, 'kWh', 'grid'], ['mfg', 'LNG (열처리)', 0.11, 'Nm³', 2.23],
+            ['pack', '골판지 박스', 0.07, 'kg', 0.92, 0.45], ['use', '세척 (온수, 2년)', 8.5, 'kWh', 'grid'], ['eol', '매립·소각', 0.36, 'kg', 0.09]] },
+    chair:   { fu: '사무용 메시 의자 · 1개', mass: 14.2, qty: 38000, price: 240000, plant: 2100, share: { mass: .41, qty: .18, value: .3 },
+      inv: [['raw', '알루미늄 베이스', 2.6, 'kg', 8.6, 2.1], ['raw', '강철 프레임·가스 실린더', 4.1, 'kg', 2.3, 0.9], ['raw', 'PA6 · PP 사출부품', 4.8, 'kg', 3.4, 1.1], ['raw', '폴리에스터 메시', 0.9, 'kg', 5.6, 2.2], ['raw', 'PU 폼', 1.4, 'kg', 4.1],
+            ['trans', '원료 운송', 13.8 * 0.6, 't·km', 'mode'], ['mfg', '조립·사출 전력', 18, 'kWh', 'grid'],
+            ['pack', '골판지·EPS', 1.6, 'kg', 1.4, 0.6], ['use', '사용 단계 (무동력)', 0, '-', 0], ['eol', '분해·재활용/소각', 14.2, 'kg', 0.12]] },
+    shoe:    { fu: '러닝화 · 1켤레', mass: 0.62, qty: 900000, price: 89000, plant: 3400, share: { mass: .19, qty: .44, value: .37 },
+      inv: [['raw', 'EVA 미드솔', 0.21, 'kg', 3.6, 1.4], ['raw', '고무 아웃솔', 0.16, 'kg', 3.1, 1.2], ['raw', '폴리에스터 니트 갑피', 0.12, 'kg', 6.1, 2.4], ['raw', '접착제·부자재', 0.05, 'kg', 4.2],
+            ['trans', '원료 운송 (해외)', 0.54 * 9.5, 't·km', 'mode'], ['mfg', '성형·재봉 전력', 2.6, 'kWh', 'grid'], ['mfg', '스팀 (가류)', 1.8, 'kg', 0.21],
+            ['pack', '종이 박스·티슈', 0.24, 'kg', 1.1, 0.5], ['use', '세탁 (선택)', 0.5, 'kWh', 'grid'], ['eol', '소각', 0.62, 'kg', 1.4]] },
+  };
+  let k = 'tumbler', st, bound = 'gate', alloc = 'mass', mode = 'truck', baseTotal = 0;
+
+  function load(key) {
+    k = key; st = JSON.parse(JSON.stringify(P[k])); $('#plantE').value = st.plant; $('#fu').textContent = st.fu;
+    $('#inv tbody').innerHTML = st.inv.map((r, i) => `<tr data-i="${i}"><td><span class="stage" style="--c:${STAGES[r[0]][1]}">${STAGES[r[0]][0]}</span></td><td>${esc(r[1])}</td>
+      <td class="r"><input class="in num" style="width:78px" type="number" min="0" step="any" data-i="${i}" value="${+r[2].toFixed(4)}"></td><td style="color:var(--sub)">${r[3]}</td>
+      <td class="r num" data-ef="${i}"></td><td class="r num" data-o="${i}"></td></tr>`).join('');
+    baseTotal = compute({ rec: 0, re: 0, mode: 'truck' }).total; update();
+  }
+
+  function compute(o) {
+    const rows = st.inv.map(r => {
+      if (bound === 'gate' && (r[0] === 'use' || r[0] === 'eol')) return { r, ef: 0, v: 0, off: true };
+      let ef = r[4];
+      if (ef === 'mode') ef = MODE[o.mode];
+      else if (ef === 'grid') ef = GRID * (1 - o.re / 100);
+      else if (r[5] != null && r[0] === 'raw' || r[5] != null && r[0] === 'pack') ef = r[4] * (1 - o.rec / 100) + r[5] * (o.rec / 100);
+      return { r, ef, v: r[2] * ef };
+    });
+    // 공장 공통 전력 배분: (MWh × 1000 × 배분비율) ÷ 생산수량
+    const plant = (+$('#plantE').value || 0) * 1000 * st.share[alloc] / st.qty * GRID * (1 - o.re / 100);
+    const byStage = {}; Object.keys(STAGES).forEach(s => byStage[s] = 0);
+    rows.forEach(x => byStage[x.r[0]] += x.v); byStage.mfg += plant;
+    return { rows, plant, byStage, total: Object.values(byStage).reduce((a, b) => a + b, 0) };
+  }
+
+  function update() {
+    const o = { rec: +$('#rec').value, re: +$('#re').value, mode };
+    $('#recO').textContent = o.rec + '%'; $('#reO').textContent = o.re + '%';
+    const R = compute(o);
+    R.rows.forEach((x, i) => { $(`[data-ef="${i}"]`).textContent = x.off ? '–' : fmt(x.ef, 3); $(`[data-o="${i}"]`).textContent = x.off ? '경계 밖' : fmt(x.v, 3); $(`tr[data-i="${i}"]`).style.opacity = x.off ? .4 : 1; });
+    $('#allocNote').textContent = `공통 전력 배분: ${fmt(+$('#plantE').value, 0)} MWh × ${({ mass: '질량', qty: '수량', value: '경제적 가치' })[alloc]} 비율 ${st.share[alloc] * 100}% ÷ 연 ${fmt(st.qty, 0)}개 → 개당 ${fmt(R.plant, 3)} kgCO₂e (제조 단계에 합산)`;
+    $('#tot').textContent = fmt(R.total, 2); $('#seal').textContent = fmt(R.total, R.total >= 10 ? 1 : 2);
+    baseTotal = compute({ rec: 0, re: 0, mode: 'truck' }).total;
+    const d = baseTotal ? (R.total - baseTotal) / baseTotal * 100 : 0;
+    $('#delta').className = 'delta ' + (d < -0.05 ? 'dn' : d > 0.05 ? 'up' : ''); $('#delta').textContent = Math.abs(d) < 0.05 ? '기준 시나리오' : `${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d), 1)}%`;
+    $('#base').textContent = Math.abs(d) < 0.05 ? '' : `기준 ${fmt(baseTotal, 2)} kgCO₂e 대비`;
+    const parts = Object.entries(STAGES).map(([s, [n, c]]) => ({ k: n, v: R.byStage[s], c })).filter(p => p.v > 1e-9);
+    $('#hbar').innerHTML = parts.map(p => `<div style="flex-grow:${p.v};background:${p.c}" title="${p.k} ${fmt(p.v, 3)}"></div>`).join('');
+    Lab.legend($('#leg'), parts, ' kg');
+    const items = R.rows.filter(x => !x.off && x.v > 0).map(x => ({ n: x.r[1], s: x.r[0], v: x.v }));
+    if (R.plant > 0) items.push({ n: '공장 공통 전력 (배분)', s: 'mfg', v: R.plant });
+    items.sort((a, b) => b.v - a.v); const mx = items[0]?.v || 1;
+    $('#hot').innerHTML = items.slice(0, 5).map(x => `<div class="bar-row" style="grid-template-columns:150px 1fr 110px"><span>${esc(x.n)}</span><div class="track"><div class="fill" style="width:${x.v / mx * 100}%;background:${STAGES[x.s][1]}"></div></div><span class="v num">${fmt(x.v, 3)} · ${fmt(x.v / R.total * 100, 1)}%</span></div>`).join('');
+    const sc = [['기준', { rec: 0, re: 0, mode: 'truck' }], ['재생원료 50%', { rec: 50, re: 0, mode: 'truck' }], ['RE 100%', { rec: 0, re: 100, mode: 'truck' }], ['해상 운송', { rec: 0, re: 0, mode: 'ship' }], ['현재 설정', o]];
+    const res = sc.map(([, x]) => compute(x).byStage);
+    Lab.stacked($('#cmp'), sc.map(s => s[0]), Object.entries(STAGES).map(([s, [n, c]]) => ({ k: n, c, vals: res.map(b => b[s]) })), 180);
+    $('#cmpLeg').innerHTML = Object.values(STAGES).map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('');
+  }
+
+  const seg = (id, fn) => $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); fn(b); update(); });
+  seg('bound', b => bound = b.dataset.b); seg('alloc', b => alloc = b.dataset.a); seg('mode', b => mode = b.dataset.m);
+  $('#prod').onchange = e => load(e.target.value);
+  ['rec', 're', 'plantE'].forEach(id => $('#' + id).oninput = update);
+  $('#inv').addEventListener('input', e => { const i = e.target.dataset.i; if (i != null) { st.inv[i][2] = +e.target.value || 0; update(); } });
+  load('tumbler');
+  </script>
+</body>
+</html>

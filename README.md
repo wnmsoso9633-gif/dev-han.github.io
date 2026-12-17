@@ -19,7 +19,7 @@ ERP·MES·IoT에서 들어오는 데이터를 하나의 기준으로 정리하�
 
 - **Main** — C# · .NET 9 · ASP.NET Core · Dapper · SQL
 - **Latest** — CarbonHub: OCF·CBAM·PCF 통합 탄소관리 플랫폼 + 로컬 LLM 컨설턴트
-- **Front** — htmx · jQuery · Chart.js · Three.js
+- **Front** — Next.js · React · TypeScript · htmx · jQuery · Chart.js · Three.js
 
 <br clear="right" />
 
@@ -57,8 +57,8 @@ ERP·MES·IoT에서 들어오는 데이터를 하나의 기준으로 정리하�
 | --- | --- |
 | Backend | C# · .NET 9 · ASP.NET Core (MVC · Razor Pages) · Dapper · EF Core 9 · Java · Spring Boot · Python |
 | Database | MariaDB · MySQL · PostgreSQL 16 (pgvector, JSONB) · Oracle · SQL Server |
-| Frontend | htmx · JavaScript · jQuery · Chart.js · Three.js (WebGL) · HTML / CSS |
-| AI | Ollama (Qwen3) · bge-m3 임베딩 · RAG · Tool Calling · YOLO |
+| Frontend | Next.js · React · TypeScript · htmx · JavaScript · jQuery · Chart.js · Three.js (WebGL) · HTML / CSS |
+| AI · Vision | Ollama (Qwen3) · bge-m3 임베딩 · RAG · Tool Calling · YOLO11 · ByteTrack · OpenCV · PaddleOCR(ONNX) |
 | Quality | xUnit 골든 테스트 · Puppeteer E2E · 독립 재계산기 교차 검증 |
 | Tools | Claude Code (AI 페어 프로그래밍) · Docker · Git · Visual Studio · VS Code |
 
@@ -71,8 +71,11 @@ ERP·MES·IoT에서 들어오는 데이터를 하나의 기준으로 정리하�
 | **정적·동적 탄소발자국 비교 대시보드** | 저장된 산정값과 현재 데이터로 다시 계산한 값을 한 화면에서 비교 | [데모](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/eco.html) |
 | **동적 재계산 파이프라인** | 원본은 그대로 두고 계산용 테이블에 재적재·재계산·동기화를 한 번에 처리 | [데모](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/cbam.html) |
 | **감사 · 협력사 ESG 현황** | 부적합·시정조치 추이와 협력사 ESG 진단 결과를 보는 대시보드 | [감사](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/audit.html) · [ESG](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/esg.html) |
-| **멀티 DB 스키마 동기화** | 여러 DB의 스키마 차이를 비교하고 검증된 스크립트를 일괄 실행하는 도구 | — |
+| **OCF · CBAM · PCF 계산기 3종** | 조직 배출량(Scope 1·2·3), CBAM 내재배출량·인증서 비용, 제품 탄소발자국 what-if를 브라우저에서 직접 계산 | [OCF](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/ocf.html) · [CBAM](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/cbam-calc.html) · [PCF](https://wnmsoso9633-gif.github.io/dev-han.github.io/demos/pcf.html) |
+| **멀티 테넌트 DB 스키마 동기화** | 고객사별 DB의 스키마 diff → 의존성 안전 순서의 DDL 실행 계획, 원복 스크립트·백업, 신규 고객 DB 자동 구성 (C# .NET 8 · MySQL) | — |
 | **로컬 LLM 항목 매칭** | Ollama로 데이터를 외부로 보내지 않고 항목 간 유사도를 분석 | — |
+| **블랙박스 위반 탐지 · 신고 자료 생성기** | YOLO11 + ByteTrack 추적, 차선·등화 규칙으로 위반 후보 탐지, 번호판 OCR, 클립·사진·신고 문안 생성 (PC · PWA · Android) | 비공개 |
+| **shop-base 쇼핑몰 템플릿** | Next.js 16 · Prisma 풀스택 커머스, 드래그 앤 드롭 페이지 빌더, 하이브리드 추천, 보안·개인정보 대응 | 비공개 |
 | **YOLO 객체 추적** | 영상 속 객체를 검출하고 추적하는 실습 | [저장소](https://github.com/wnmsoso9633-gif/yolo-object-tracking) |
 
 <sub>데모와 화면의 회사·프로젝트 이름과 수치는 모두 일반화한 예시 데이터입니다.</sub>
@@ -82,8 +85,8 @@ ERP·MES·IoT에서 들어오는 데이터를 하나의 기준으로 정리하�
 포트폴리오 사이트의 소스입니다. 빌드 도구 없이 HTML · CSS · JavaScript로 만들었습니다.
 
 - 배경은 **Three.js(WebGL)** 로 실시간 렌더링하는 심해 씬입니다 — 셰이더로 만든 생물발광 해파리, 인스턴스 물고기 떼(boids), 해양 설광, 수면 광선, 해저 지형, 블룸 후처리.
-- 스크롤하면 카메라가 해저까지 내려가고, 마우스를 움직이면 발광 플랑크톤이, 클릭하면 충격파가 생깁니다. <kbd>F</kbd> 키로 먹이를 줄 수 있습니다.
-- `demos/` 폴더의 대시보드 5종은 샘플 데이터로 브라우저에서 바로 동작하며, 차트는 Chart.js를 사용합니다.
+- 스크롤하면 카메라가 해저까지 내려가고, 마우스를 움직이면 발광 플랑크톤이, 클릭하면 충격파가 생깁니다. <kbd>F</kbd> 키로 먹이를 주고, <kbd>W</kbd> 키로 고래를 부르면 화면 속 물고기를 쫓아가 모두 잡아먹습니다(잠시 뒤 물고기가 다시 돌아옵니다).
+- `demos/` 폴더의 탄소 산정 계산기 3종(OCF · CBAM · PCF, 의존성 없는 Vanilla JS + SVG 차트)과 대시보드 5종(Chart.js)은 가상 데이터로 브라우저에서 바로 동작합니다.
 - `assets/shots/` 의 CarbonHub 화면은 로컬에서 실행한 최신 빌드를 캡처한 것입니다.
 
 ### Contact

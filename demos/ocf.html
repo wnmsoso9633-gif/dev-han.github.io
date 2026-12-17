@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scope.lab · 조직 탄소배출량 계산기 (Demo)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="assets/lab.css" />
+  <style>
+    .donut-box { display: grid; grid-template-columns: 170px 1fr; gap: 14px; align-items: center; }
+    @media (max-width: 640px) { .donut-box { grid-template-columns: 1fr; } }
+    .sc { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 99px; }
+    .sc.s1 { background: rgba(94,234,212,.14); color: #5eead4; } .sc.s2 { background: rgba(56,189,248,.14); color: #38bdf8; } .sc.s3 { background: rgba(167,139,250,.16); color: #a78bfa; }
+    tr.sel td { background: rgba(94,234,212,.06); }
+    tbody tr { cursor: pointer; }
+    .amt { width: 110px; }
+  </style>
+</head>
+<body>
+  <header class="lab-top">
+    <div class="lab-brand"><i>S</i>scope.lab <small>조직 단위 온실가스 인벤토리 (Scope 1·2·3)</small></div>
+    <span class="badge hot">Interactive</span><span class="badge">예시 계수 · 가상 데이터</span>
+  </header>
+
+  <main class="lab">
+    <div class="col">
+      <section class="pane">
+        <h2><span class="step">1</span>기준 설정</h2>
+        <p class="hint">사업장 프리셋을 고르고 GWP 기준을 바꿔 보세요. 결과가 즉시 다시 계산됩니다.</p>
+        <div class="row3">
+          <label class="f">프리셋
+            <select class="in" id="preset"><option value="factory">가상 제조공장 (2개 동)</option><option value="office">가상 오피스 (본사)</option><option value="empty">빈 인벤토리</option></select></label>
+          <label class="f">GWP 기준
+            <span class="seg" id="gwp"><button data-g="AR5" class="on">IPCC AR5</button><button data-g="AR6">IPCC AR6</button></span></label>
+          <label class="f">매출액 (억 원)
+            <input class="in num" id="rev" type="number" min="0" value="420" /></label>
+        </div>
+      </section>
+
+      <section class="pane">
+        <h2><span class="step">2</span>활동 데이터</h2>
+        <p class="hint">행을 클릭하면 계산 과정(trace)을 볼 수 있어요.</p>
+        <div class="tbl-wrap">
+          <table class="t" id="tbl">
+            <thead><tr><th>활동</th><th>Scope</th><th class="r">연간 사용량</th><th>단위</th><th class="r">tCO₂eq</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="btns" style="margin-top:10px">
+          <select class="in" id="addSel" style="width:auto"></select>
+          <button class="b" id="add">+ 행 추가</button>
+          <button class="b ghost" id="csv" style="margin-left:auto">CSV 내보내기</button>
+        </div>
+      </section>
+
+      <section class="pane">
+        <h2><span class="step">3</span>계산 과정</h2>
+        <div class="trace" id="trace">행을 선택하세요.</div>
+      </section>
+    </div>
+
+    <div class="col">
+      <div class="kpis">
+        <div class="kpi big"><span>총 배출량</span><b class="num" id="kTot">0</b><small>tCO₂eq / 년</small></div>
+        <div class="kpi" style="--c:#5eead4"><span>Scope 1 · 직접</span><b class="num" id="k1">0</b><small id="k1p"></small></div>
+        <div class="kpi" style="--c:#38bdf8"><span>Scope 2 · 간접(에너지)</span><b class="num" id="k2">0</b><small id="k2p"></small></div>
+        <div class="kpi" style="--c:#a78bfa"><span>배출 집약도</span><b class="num" id="kInt">0</b><small>tCO₂eq / 억 원</small></div>
+      </div>
+
+      <section class="pane">
+        <h2>Scope 구성</h2>
+        <div class="donut-box">
+          <div class="chart" id="donut"></div>
+          <div>
+            <div class="legend" id="leg" style="flex-direction:column;gap:6px;margin:0"></div>
+            <div id="cats" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane">
+        <h2>월별 추이 <span class="badge" style="margin-left:auto">계절 프로파일 반영</span></h2>
+        <div class="chart" id="monthly"></div>
+        <div class="legend"><span><i style="background:#5eead4"></i>Scope 1</span><span><i style="background:#38bdf8"></i>Scope 2</span><span><i style="background:#a78bfa"></i>Scope 3</span></div>
+      </section>
+      <p class="note">※ 계수는 공개 자료 수준의 예시값이며, 사업장·수치는 모두 가상입니다. 포트폴리오 시연용으로 실제 신고·검증에 사용할 수 없습니다.</p>
+    </div>
+  </main>
+
+  <script src="assets/lab.js"></script>
+  <script>
+  const { $, $$, fmt, esc } = Lab;
+  const GWP = { AR5: { CH4: 28, N2O: 265, 'R-410A': 2088, 'R-32': 677 }, AR6: { CH4: 29.8, N2O: 273, 'R-410A': 2256, 'R-32': 771 } };
+  // type: fuel(NCV MJ/unit, kg/TJ) | gas(refrigerant) | ef(tCO2eq/unit)
+  const ACT = {
+    lng:    { n: 'LNG 보일러', s: 1, cat: '고정연소', u: 'Nm³', type: 'fuel', ncv: 39.4, co2: 56100, ch4: 1, n2o: 0.1, prof: 'heat' },
+    dsl_b:  { n: '경유 발전기', s: 1, cat: '고정연소', u: 'L', type: 'fuel', ncv: 35.2, co2: 74100, ch4: 3, n2o: 0.6, prof: 'flat' },
+    dsl_v:  { n: '경유 화물차', s: 1, cat: '이동연소', u: 'L', type: 'fuel', ncv: 35.2, co2: 74100, ch4: 3.9, n2o: 3.9, prof: 'flat' },
+    gso_v:  { n: '휘발유 업무차량', s: 1, cat: '이동연소', u: 'L', type: 'fuel', ncv: 30.3, co2: 69300, ch4: 25, n2o: 8, prof: 'flat' },
+    r410:   { n: '냉매 R-410A 보충', s: 1, cat: '탈루배출', u: 'kg', type: 'gas', gas: 'R-410A', prof: 'summer' },
+    r32:    { n: '냉매 R-32 보충', s: 1, cat: '탈루배출', u: 'kg', type: 'gas', gas: 'R-32', prof: 'summer' },
+    elec:   { n: '구매 전력', s: 2, cat: '전력', u: 'MWh', type: 'ef', ef: 0.4567, prof: 'elec' },
+    steam:  { n: '구매 스팀', s: 2, cat: '열·스팀', u: 'GJ', type: 'ef', ef: 0.0566, prof: 'heat' },
+    water:  { n: '상수도', s: 3, cat: 'C1 구매 재화', u: 'm³', type: 'ef', ef: 0.000344, prof: 'summer' },
+    waste:  { n: '사업장 폐기물 소각', s: 3, cat: 'C5 폐기물', u: 't', type: 'ef', ef: 0.41, prof: 'flat' },
+    flight: { n: '출장 항공', s: 3, cat: 'C6 출장', u: '인·km', type: 'ef', ef: 0.000158, prof: 'flat' },
+    commute:{ n: '직원 통근 (승용차)', s: 3, cat: 'C7 통근', u: 'km', type: 'ef', ef: 0.000171, prof: 'flat' },
+  };
+  const PROF = {
+    flat: Array(12).fill(1),
+    heat: [1.9, 1.7, 1.3, .8, .5, .35, .3, .3, .45, .8, 1.4, 1.9],
+    summer: [.5, .5, .7, .9, 1.1, 1.5, 1.8, 1.8, 1.2, .8, .6, .5],
+    elec: [1.12, 1.05, .96, .9, .92, 1.02, 1.15, 1.17, .98, .9, .9, 1.03],
+  };
+  const PRESETS = {
+    factory: [['lng', 412000], ['dsl_b', 3200], ['dsl_v', 18400], ['gso_v', 6100], ['r410', 14], ['elec', 6850], ['steam', 2400], ['water', 38000], ['waste', 210], ['flight', 260000], ['commute', 1150000]],
+    office: [['lng', 36000], ['gso_v', 4200], ['r32', 6], ['elec', 920], ['water', 5400], ['waste', 18], ['flight', 410000], ['commute', 620000]],
+    empty: [],
+  };
+  let gwp = 'AR5', rows = [], sel = 0;
+
+  function calc(r) {
+    const a = ACT[r.k], g = GWP[gwp], q = +r.q || 0;
+    if (a.type === 'fuel') {
+      const e = q * a.ncv / 1e9, co2 = e * a.co2, ch4 = e * a.ch4 * g.CH4, n2o = e * a.n2o * g.N2O;
+      return { t: co2 + ch4 + n2o, tr: `<em>${esc(a.n)}</em>  (${a.cat}, Scope ${a.s})\n사용량      ${fmt(q, 0)} ${a.u}\n에너지      × NCV ${a.ncv} MJ/${a.u} = ${fmt(q * a.ncv / 1e6, 2)} TJ\nCO₂         × ${fmt(a.co2, 0)} kg/TJ          = ${fmt(co2, 3)} t\nCH₄         × ${a.ch4} kg/TJ × GWP ${g.CH4}   = ${fmt(ch4, 3)} tCO₂eq\nN₂O         × ${a.n2o} kg/TJ × GWP ${g.N2O}  = ${fmt(n2o, 3)} tCO₂eq\n<b>합계        ${fmt(co2 + ch4 + n2o, 3)} tCO₂eq</b>  (${gwp})` };
+    }
+    if (a.type === 'gas') {
+      const t = q * g[a.gas] / 1000;
+      return { t, tr: `<em>${esc(a.n)}</em>  (${a.cat}, Scope 1)\n누출량(보충량) ${fmt(q, 1)} kg × GWP ${g[a.gas]} (${a.gas}, ${gwp}) ÷ 1,000\n<b>합계        ${fmt(t, 3)} tCO₂eq</b>` };
+    }
+    const t = q * a.ef;
+    return { t, tr: `<em>${esc(a.n)}</em>  (${a.cat}, Scope ${a.s})\n활동량      ${fmt(q, 0)} ${a.u}\n배출계수    × ${a.ef} tCO₂eq/${a.u}\n<b>합계        ${fmt(t, 3)} tCO₂eq</b>` };
+  }
+
+  function renderTable() {
+    $('#tbl tbody').innerHTML = rows.map((r, i) => {
+      const a = ACT[r.k];
+      return `<tr data-i="${i}" class="${i === sel ? 'sel' : ''}"><td>${esc(a.n)}<br><small style="color:var(--muted)">${a.cat}</small></td><td><span class="sc s${a.s}">S${a.s}</span></td>
+        <td class="r"><input class="in num amt" type="number" min="0" step="any" value="${r.q}" data-i="${i}" /></td><td style="color:var(--sub)">${a.u}</td>
+        <td class="r num" data-o="${i}"></td><td><button class="x" data-del="${i}" title="삭제">×</button></td></tr>`;
+    }).join('') || '<tr><td colspan="6" style="color:var(--muted);padding:18px;text-align:center">아래에서 활동을 추가하세요.</td></tr>';
+    update();
+  }
+
+  function update() {
+    const res = rows.map(calc);
+    res.forEach((x, i) => { const c = $(`[data-o="${i}"]`); if (c) c.textContent = fmt(x.t, 2); });
+    const S = [0, 0, 0, 0]; const cats = {}; const mon = [1, 2, 3].map(() => Array(12).fill(0));
+    rows.forEach((r, i) => {
+      const a = ACT[r.k], t = res[i].t; S[a.s] += t; cats[a.cat] = (cats[a.cat] || 0) + t;
+      const p = PROF[a.prof], ps = p.reduce((x, y) => x + y, 0);
+      p.forEach((w, m) => mon[a.s - 1][m] += t * w / ps);
+    });
+    const tot = S[1] + S[2] + S[3];
+    $('#kTot').textContent = fmt(tot, 1); $('#k1').textContent = fmt(S[1], 1); $('#k2').textContent = fmt(S[2], 1);
+    $('#k1p').textContent = tot ? `${fmt(S[1] / tot * 100, 1)}%` : ''; $('#k2p').textContent = tot ? `${fmt(S[2] / tot * 100, 1)}%` : '';
+    const rev = +$('#rev').value; $('#kInt').textContent = rev > 0 ? fmt(tot / rev, 2) : '–';
+    const parts = [{ k: 'Scope 1', v: S[1], c: '#5eead4' }, { k: 'Scope 2', v: S[2], c: '#38bdf8' }, { k: 'Scope 3', v: S[3], c: '#a78bfa' }];
+    Lab.donut($('#donut'), parts, fmt(tot, 0)); Lab.legend($('#leg'), parts, ' t');
+    const cmax = Math.max(...Object.values(cats), 1e-9);
+    $('#cats').innerHTML = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) =>
+      `<div class="bar-row"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${v / cmax * 100}%"></div></div><span class="v num">${fmt(v, 1)} t</span></div>`).join('');
+    Lab.stacked($('#monthly'), ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+      [{ k: 'Scope 1', c: '#5eead4', vals: mon[0] }, { k: 'Scope 2', c: '#38bdf8', vals: mon[1] }, { k: 'Scope 3', c: '#a78bfa', vals: mon[2] }]);
+    $('#trace').innerHTML = rows[sel] ? res[sel].tr : '행을 선택하세요.';
+    $$('#tbl tbody tr').forEach(tr => tr.classList.toggle('sel', +tr.dataset.i === sel));
+  }
+
+  function load(p) { rows = PRESETS[p].map(([k, q]) => ({ k, q })); sel = 0; renderTable(); }
+  $('#addSel').innerHTML = Object.entries(ACT).map(([k, a]) => `<option value="${k}">S${a.s} · ${a.n}</option>`).join('');
+  $('#add').onclick = () => { rows.push({ k: $('#addSel').value, q: 0 }); sel = rows.length - 1; renderTable(); $(`input[data-i="${sel}"]`)?.focus(); };
+  $('#preset').onchange = e => load(e.target.value);
+  $('#rev').oninput = update;
+  $$('#gwp button').forEach(b => b.onclick = () => { gwp = b.dataset.g; $$('#gwp button').forEach(x => x.classList.toggle('on', x === b)); update(); Lab.flash($('.kpi.big')); });
+  $('#tbl').addEventListener('input', e => { const i = e.target.dataset.i; if (i != null) { rows[i].q = e.target.value; sel = +i; update(); } });
+  $('#tbl').addEventListener('click', e => {
+    if (e.target.dataset.del != null) { rows.splice(+e.target.dataset.del, 1); sel = Math.max(0, Math.min(sel, rows.length - 1)); renderTable(); return; }
+    const tr = e.target.closest('tr[data-i]'); if (tr) { sel = +tr.dataset.i; update(); }
+  });
+  $('#csv').onclick = () => Lab.csv('scope-lab.csv', [['활동', 'Scope', '구분', '사용량', '단위', `tCO2eq(${gwp})`], ...rows.map(r => { const a = ACT[r.k]; return [a.n, a.s, a.cat, r.q, a.u, calc(r).t.toFixed(4)]; })]);
+  load('factory');
+  </script>
+</body>
+</html>

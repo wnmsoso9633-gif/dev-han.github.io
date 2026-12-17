@@ -333,6 +333,163 @@ const F = Array.from({ length: FISH }, (_, i) => ({
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0);
 const acc = new THREE.Vector3(), d = new THREE.Vector3(), coh = new THREE.Vector3(), ali = new THREE.Vector3(), sep = new THREE.Vector3();
 
+/* ---------------- 고래 (W: 물고기 사냥) ---------------- */
+function whaleGeometry() {
+  const prof = [];
+  // 꼬리자루는 가늘게, 머리는 둥글고 뭉툭하게
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48;
+    const r = t < .68 ? .4 * Math.pow(Math.sin(Math.PI / 2 * t / .68), 1.25) : .4 * Math.sqrt(Math.max(0, 1 - Math.pow((t - .68) / .32, 2.4)));
+    prof.push(new THREE.Vector2(Math.max(r, .006), -1 + t * 2));
+  }
+  const body = new THREE.LatheGeometry(prof, 32);
+  body.rotateZ(-Math.PI / 2);
+  body.scale(1, .74, .92);
+  const tri = (arr) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); return g; };
+  // 꼬리지느러미(수평), 가슴지느러미(길게), 등지느러미
+  const fluke = tri([-.93, 0, 0, -1.42, .02, .62, -1.2, 0, .08, -.93, 0, 0, -1.2, 0, -.08, -1.42, .02, -.62, -.93, 0, 0, -1.2, 0, .08, -1.2, 0, -.08]);
+  const pec = tri([.42, -.2, .26, -.12, -.36, .98, .2, -.26, .3, .42, -.2, -.26, .2, -.26, -.3, -.12, -.36, -.98]);
+  const dorsal = tri([-.34, .11, 0, -.58, .27, 0, -.68, .07, 0]);
+  const parts = [body.toNonIndexed(), fluke, pec, dorsal];
+  for (const g of parts.slice(1)) { g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 2).fill(0), 2)); g.computeVertexNormals(); }
+  const geo = mergeGeometries(parts);
+  geo.computeVertexNormals();
+  return geo;
+}
+const uOpen = { value: 0 }, uSwim = { value: 1 };
+const whaleMat = new THREE.MeshStandardMaterial({ color: 0x335a78, metalness: .2, roughness: .5, side: THREE.DoubleSide, emissive: 0x03121a });
+whaleMat.onBeforeCompile = (sh) => {
+  sh.uniforms.uTime = uTime; sh.uniforms.uOpen = uOpen; sh.uniforms.uSwim = uSwim;
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', `#include <common>
+      uniform float uTime; uniform float uOpen; uniform float uSwim; varying vec3 vP;`)
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vP = position;
+      float tailW = smoothstep(.2, -1.45, transformed.x);
+      transformed.y += sin(uTime * 2.6 * uSwim - transformed.x * 2.2) * .16 * tailW;
+      float jaw = smoothstep(.45, 1., transformed.x) * step(transformed.y, -.015);
+      transformed.y -= uOpen * .2 * jaw;
+      transformed.x -= uOpen * .03 * jaw;`);
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', `#include <common>
+      varying vec3 vP;`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      float belly = smoothstep(-.04, -.22, vP.y) * step(-.9, vP.x);
+      float grooves = .55 + .45 * smoothstep(.2, .8, abs(sin(vP.z * 70.)));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .72, .78) * mix(1., grooves, step(.15, vP.x)), belly * .8);
+      vec2 sg = vP.xz * vec2(22., 26.); float sh = fract(sin(dot(floor(sg), vec2(12.9898, 78.233))) * 43758.5453);
+      float spots = step(.78, sh) * smoothstep(.34, .16, length(fract(sg) - .5)) * (1. - belly) * step(-.8, vP.x);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78, .88, .92), spots * .6);`)
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      float fr = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.6);
+      float lateral = smoothstep(.018, .0, abs(vP.y - .03)) * step(.6, sin(vP.x * 55.)) * step(-.85, vP.x) * step(vP.x, .75);
+      totalEmissiveRadiance += vec3(.16, .55, .78) * fr * .85 + vec3(.3, .95, 1.) * lateral * .9;`);
+};
+const whale = new THREE.Mesh(whaleGeometry(), whaleMat);
+const WHALE_S = small ? 2.4 : 3.3;
+whale.scale.setScalar(WHALE_S);
+whale.visible = false;
+scene.add(whale);
+const whaleLight = new THREE.PointLight(0x7fe9ff, 0, 18, 1.6);
+scene.add(whaleLight);
+const W = { state: 'off', p: new THREE.Vector3(), dir: new THREE.Vector3(1, 0, 0), speed: 0, timer: 0, eaten: 0, exit: 1, roll: 0, mouth: new THREE.Vector3(), target: null };
+const mouthLocal = new THREE.Vector3(1.02, -.06, 0);
+const wDesired = new THREE.Vector3(), wQ = new THREE.Quaternion(), wRoll = new THREE.Quaternion(), wPrev = new THREE.Vector3();
+let hud = null, hudTimer = 0;
+function whaleHud(text) {
+  if (!hud) {
+    hud = document.createElement('div');
+    hud.setAttribute('role', 'status');
+    hud.style.cssText = 'position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;padding:10px 18px;border-radius:999px;background:rgba(6,18,30,.72);border:1px solid rgba(127,233,255,.28);color:#dff8ff;font-size:13px;font-weight:600;letter-spacing:-.01em;backdrop-filter:blur(10px);box-shadow:0 0 30px rgba(94,234,212,.18);transition:opacity .4s;pointer-events:none;white-space:nowrap';
+    document.body.appendChild(hud);
+  }
+  hud.textContent = text; hud.style.opacity = 1;
+}
+function summonWhale() {
+  if (W.state === 'hunt') { W.state = 'leave'; return; }
+  if (W.state !== 'off') return;
+  W.exit = Math.random() < .5 ? -1 : 1;
+  W.p.set(-W.exit * 24, camY + rand(-1.5, 2.5), -3.5);
+  W.dir.set(W.exit, rand(-.1, .1), 0).normalize();
+  W.speed = 5; W.timer = 0; W.eaten = 0; W.state = 'hunt';
+  whale.visible = true;
+  whaleHud('🐋 고래 출현 — 물고기를 사냥합니다');
+}
+function stepWhale(dt, t) {
+  if (W.state === 'off') {
+    if (hud && hudTimer > 0 && (hudTimer -= dt) <= 0) hud.style.opacity = 0;
+    return;
+  }
+  W.timer += dt;
+  W.mouth.copy(mouthLocal); whale.localToWorld(W.mouth);
+  let tgtDist = 99;
+  if (W.state === 'hunt') {
+    let best = null, bd = Infinity;
+    // 화면 안(시야 범위)의 물고기만 우선 사냥, 없으면 전체에서
+    const vw = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 18, hw = vw * camera.aspect * .85, hh = vw * .85;
+    let anyIn = false;
+    for (const f of F) if (!f.dead && Math.abs(f.p.x) < hw && Math.abs(f.p.y - camY) < hh) { anyIn = true; break; }
+    for (const f of F) {
+      if (f.dead) continue;
+      if (anyIn && (Math.abs(f.p.x) > hw || Math.abs(f.p.y - camY) > hh)) continue;
+      // 진행 방향 앞쪽 물고기를 선호(급선회 방지)
+      d.subVectors(f.p, W.mouth); let q = d.lengthSq() * (1.6 - .6 * d.normalize().dot(W.dir));
+      if (q < bd) { bd = q; best = f; }
+    }
+    if (!best || W.timer > 50) { W.state = 'leave'; }
+    else {
+      wDesired.subVectors(best.p, W.mouth); tgtDist = wDesired.length(); wDesired.normalize();
+      W.target = best;
+    }
+  }
+  if (W.state === 'leave') {
+    wDesired.set(W.exit, .12, 0).normalize();
+    if (Math.abs(W.p.x) > 26) {
+      W.state = 'off'; whale.visible = false; whaleLight.intensity = 0;
+      whaleHud(W.eaten ? `🐋 ${W.eaten}마리 꿀꺽! 물고기는 곧 다시 돌아와요` : '🐋 고래가 돌아갔어요');
+      hudTimer = 3.5;
+      for (const f of F) if (f.dead) f.respawnAt = t + rand(1.5, 6);
+      uOpen.value = 0;
+      return;
+    }
+  }
+  // 깊이·화면 범위 유지
+  if (W.state === 'hunt') { const lim = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 18 * camera.aspect * .8; if (W.p.x > lim) wDesired.x -= .9; if (W.p.x < -lim) wDesired.x += .9; }
+  if (W.p.z > -1.5) wDesired.z -= .6; if (W.p.z < -7) wDesired.z += .6;
+  if (W.p.y > camY + 5) wDesired.y -= .7; if (W.p.y < camY - 5) wDesired.y += .7;
+  if (W.p.y < FLOOR_Y + 3) wDesired.y += .8;
+  wDesired.normalize();
+  wPrev.copy(W.dir);
+  W.dir.lerp(wDesired, Math.min(1, dt * (W.state === 'hunt' ? 2.4 : 1.2))).normalize();
+  const want = W.state === 'hunt' ? (tgtDist < 4 ? 8.5 : 6.5) : 5.5;
+  W.speed += (want - W.speed) * Math.min(1, dt * 1.5);
+  W.p.addScaledVector(W.dir, W.speed * dt);
+  // 자세: 진행 방향 + 선회 시 기울기
+  const turn = (wPrev.x * W.dir.z - wPrev.z * W.dir.x) / Math.max(dt, 1e-3);
+  W.roll += (THREE.MathUtils.clamp(-turn * .5, -.6, .6) - W.roll) * Math.min(1, dt * 3);
+  wQ.setFromUnitVectors(X, W.dir); wRoll.setFromAxisAngle(X, W.roll);
+  whale.quaternion.copy(wQ).multiply(wRoll);
+  whale.position.copy(W.p);
+  uSwim.value = .8 + W.speed * .12;
+  uOpen.value += ((W.state === 'hunt' && tgtDist < 3.8 ? 1 : 0) - uOpen.value) * Math.min(1, dt * 6);
+  whaleLight.position.copy(W.p).add(new THREE.Vector3(0, 2.5, 3));
+  whaleLight.intensity += (22 - whaleLight.intensity) * Math.min(1, dt * 2);
+  // 꿀꺽
+  const eatR = 1.25 + uOpen.value * .5;
+  for (const f of F) {
+    if (f.dead) continue;
+    if (f.p.distanceToSquared(W.mouth) < eatR * eatR) {
+      f.dead = true; f.respawnAt = 0; W.eaten++;
+      emitSpark(f.p, 8, .25);
+    }
+  }
+  if (Math.random() < dt * 14) emitSpark(new THREE.Vector3().copy(W.p).addScaledVector(W.dir, -rand(0, 2)), 1, .6);
+  if (W.state === 'hunt') {
+    const left = F.reduce((n, f) => n + (f.dead ? 0 : 1), 0);
+    whaleHud(`🐋 사냥 중 · ${W.eaten}마리 꿀꺽 · 남은 물고기 ${left}  (W: 돌려보내기)`);
+  }
+}
+
 /* ---------------- 해저 지형 ---------------- */
 const FLOOR_Y = -46;
 {
@@ -438,8 +595,11 @@ addEventListener('pointerdown', (e) => {
   shock(worldAtPointer(0).clone());
 });
 addEventListener('keydown', (e) => {
-  if ((e.key === 'f' || e.key === 'F') && !e.target.closest('input,textarea')) dropFood(worldAtPointer(0).clone());
+  if (e.target.closest('input,textarea,select,[contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'f' || e.key === 'F') dropFood(worldAtPointer(0).clone());
+  if (e.key === 'w' || e.key === 'W' || e.key === 'ㅈ') summonWhale();
 });
+document.querySelectorAll('[data-whale]').forEach((b) => b.addEventListener('click', summonWhale));
 document.querySelectorAll('[data-feed]').forEach((b) => b.addEventListener('click', () => dropFood(new THREE.Vector3(rand(-3, 3), camY, 0))));
 
 let scrollP = 0;
@@ -535,11 +695,20 @@ function step(now) {
   const center = hero.position;
   for (let i = 0; i < FISH; i++) {
     const f = F[i];
+    if (f.dead) {
+      if (f.respawnAt && t > f.respawnAt && W.state === 'off') {
+        const side = Math.random() < .5 ? -1 : 1;
+        f.dead = false; f.respawnAt = 0;
+        f.p.set(side * 16, camY + rand(-6, 6), rand(-12, -3));
+        f.v.set(-side * 1.5, rand(-.2, .2), rand(-.3, .3));
+      } else { tmpM.makeScale(0, 0, 0); fish.setMatrixAt(i, tmpM); continue; }
+    }
     acc.set(0, 0, 0); coh.set(0, 0, 0); ali.set(0, 0, 0); sep.set(0, 0, 0);
     let n = 0;
     for (let k = 0; k < FISH; k++) {
       if (k === i) continue;
       const o = F[k];
+      if (o.dead) continue;
       d.subVectors(f.p, o.p);
       const L2 = d.lengthSq();
       if (L2 < 9) {
@@ -556,6 +725,14 @@ function step(now) {
     // 해파리 회피(쏘임!) + 주변 순환 흐름
     d.subVectors(f.p, center); const Lc = d.length();
     if (Lc < 3.2) acc.addScaledVector(d.normalize(), (3.2 - Lc) * 3);
+    // 고래: 몸통에서는 도망, 입 앞에서는 빨려 들어감
+    let panic = 1;
+    if (W.state !== 'off') {
+      d.subVectors(f.p, W.p); const Lw = d.length();
+      if (Lw < 7) { acc.addScaledVector(d.normalize(), (7 - Lw) * 2.2); panic = 1.9; }
+      d.subVectors(W.mouth, f.p); const Lm = d.length();
+      if (Lm < 3.2 && uOpen.value > .3) acc.addScaledVector(d.normalize(), (3.2 - Lm) * 9 * uOpen.value);
+    }
     // 먹이 추적
     let best = null, bd = 49;
     for (const m of foods) { const q = f.p.distanceToSquared(m.position); if (q < bd) { bd = q; best = m; } }
@@ -569,7 +746,7 @@ function step(now) {
     acc.y -= f.v.y * .6; // 수평 유영 선호
     f.v.addScaledVector(acc, dt);
     const sp = f.v.length();
-    if (sp > f.maxV) f.v.multiplyScalar(f.maxV / sp);
+    if (sp > f.maxV * panic) f.v.multiplyScalar(f.maxV * panic / sp);
     if (sp < .5) f.v.multiplyScalar(.5 / Math.max(sp, .001));
     f.p.addScaledVector(f.v, dt);
     tmpQ.setFromUnitVectors(X, d.copy(f.v).normalize());
@@ -578,6 +755,7 @@ function step(now) {
     fish.setMatrixAt(i, tmpM);
   }
   fish.instanceMatrix.needsUpdate = true;
+  stepWhale(dt, t);
 
   // 먹이
   for (let i = foods.length - 1; i >= 0; i--) {

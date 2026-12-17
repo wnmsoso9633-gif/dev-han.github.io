@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>border.ledger · CBAM 내재배출량 & 인증서 비용 시뮬레이터 (Demo)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="assets/lab.css" />
+  <style>
+    :root { --a: #fbbf24; --a2: #fb7185; --a3: #38bdf8; }
+    .lab-brand i { color: #1a1206; }
+    .see { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .see > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; background: var(--panel); }
+    .see span { font-size: 11px; color: var(--sub); } .see b { display: block; font-size: 26px; font-weight: 800; margin-top: 2px; }
+    .see .tot b { background: linear-gradient(90deg, var(--a), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .sl { display: grid; grid-template-columns: 1fr 84px; gap: 10px; align-items: center; }
+    .sl output { text-align: right; font-weight: 700; color: var(--a); }
+    .cost { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+    .cost small { font-size: 13px; color: var(--sub); font-weight: 500; margin-left: 6px; }
+    .sec-t { font-size: 11px; color: var(--muted); margin: 12px 0 6px; letter-spacing: .04em; }
+  </style>
+</head>
+<body>
+  <header class="lab-top">
+    <div class="lab-brand"><i>B</i>border.ledger <small>EU CBAM 내재배출량(SEE) · 인증서 비용 시뮬레이터</small></div>
+    <span class="badge hot">Interactive</span><span class="badge">EU 2023/1773 Annex III 산식 기반 · 가상 데이터</span>
+  </header>
+
+  <main class="lab">
+    <div class="col">
+      <section class="pane">
+        <h2><span class="step">1</span>제품 · 생산 공정</h2>
+        <p class="hint">제품을 바꾸면 가상 공장의 공정 데이터가 채워집니다. 모든 값은 직접 수정할 수 있어요.</p>
+        <div class="row2">
+          <label class="f">제품 (CN 코드)
+            <select class="in" id="prod"><option value="steel">열연 강판 · CN 7208</option><option value="alu">알루미늄 압출 프로파일 · CN 7604</option><option value="cement">클링커 시멘트 · CN 2523</option></select></label>
+          <label class="f">공정 산출량 AL (t / 년)
+            <input class="in num" id="al" type="number" min="0" /></label>
+        </div>
+        <p class="sec-t">연료 연소 · Em = 사용량 × NCV × EF</p>
+        <table class="t" id="fuels"><thead><tr><th>연료</th><th class="r">사용량</th><th>단위</th><th class="r">NCV (TJ/단위)</th><th class="r">EF (tCO₂/TJ)</th></tr></thead><tbody></tbody></table>
+        <p class="sec-t">공정 · 열 · 전력</p>
+        <div class="row3">
+          <label class="f">공정배출 (탄산염 분해, tCO₂)<input class="in num" id="proc" type="number" min="0" /></label>
+          <label class="f">열 수입 (GJ)<input class="in num" id="hin" type="number" min="0" /></label>
+          <label class="f">열 수출 (GJ)<input class="in num" id="hout" type="number" min="0" /></label>
+          <label class="f">전력 소비 (MWh)<input class="in num" id="el" type="number" min="0" /></label>
+          <label class="f">전력 EF (tCO₂/MWh)<input class="in num" id="elef" type="number" min="0" step="0.001" /></label>
+          <label class="f">열 EF (tCO₂/GJ)<input class="in num" id="hef" type="number" min="0" step="0.001" value="0.0561" /></label>
+        </div>
+        <p class="sec-t">전구물질 · Σ M<sub>i</sub> × SEE<sub>i</sub></p>
+        <table class="t" id="pre"><thead><tr><th>전구물질</th><th class="r">투입량 (t)</th><th class="r">SEE 직접</th><th class="r">SEE 간접</th></tr></thead><tbody></tbody></table>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="pane">
+        <h2>제품 단위 내재배출량 <span class="badge" style="margin-left:auto">tCO₂ / t 제품</span></h2>
+        <div class="see" style="margin-top:10px">
+          <div><span>직접 SEE</span><b class="num" id="sDir">0</b></div>
+          <div><span>간접 SEE</span><b class="num" id="sInd">0</b></div>
+          <div class="tot"><span>총 SEE</span><b class="num" id="sTot">0</b></div>
+        </div>
+        <div class="chart" id="wf" style="margin-top:12px"></div>
+        <div class="trace" id="trace" style="margin-top:10px"></div>
+      </section>
+
+      <section class="pane">
+        <h2><span class="step">2</span>CBAM 인증서 비용 추정</h2>
+        <p class="hint">EU 수출량과 탄소 가격을 움직여 보세요. 무상할당 단계적 폐지 일정에 따라 부담 비율이 커집니다.</p>
+        <div class="row2">
+          <label class="f">EU 수출량 (t / 년)<input class="in num" id="qty" type="number" min="0" value="12000" /></label>
+          <label class="f">신고 연도<select class="in" id="yr"></select></label>
+        </div>
+        <div style="margin-top:10px" class="col">
+          <label class="f">EU ETS 가격 (€/tCO₂)<div class="sl"><input type="range" id="ets" min="40" max="160" value="85" /><output id="etsO"></output></div></label>
+          <label class="f">원산지에서 이미 지불한 탄소 가격 (€/tCO₂)<div class="sl"><input type="range" id="kp" min="0" max="60" value="8" /><output id="kpO"></output></div></label>
+          <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="incInd" /> 간접배출도 과금 대상에 포함 (시멘트·비료 등 일부 품목)</label>
+        </div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap">
+          <div><span class="note">예상 인증서 비용</span><div class="cost num" id="cost">€0</div></div>
+          <div style="text-align:right"><span class="note">필요 인증서</span><div class="num" style="font-size:18px;font-weight:700" id="certs">0</div><span class="note" id="share"></span></div>
+        </div>
+        <p class="sec-t">연도별 전망 (현재 가격 고정)</p>
+        <div class="chart" id="proj"></div>
+      </section>
+      <p class="note">※ 산식은 EU 이행규칙 Annex III 구조를 단순화했고, 계수·가격·공장 데이터는 모두 예시입니다. 실제 신고·비용 산정에 사용할 수 없습니다.</p>
+    </div>
+  </main>
+
+  <script src="assets/lab.js"></script>
+  <script>
+  const { $, $$, fmt, esc } = Lab;
+  const PHASE = { 2026: 2.5, 2027: 5, 2028: 10, 2029: 22.5, 2030: 48.5, 2031: 61, 2032: 73.5, 2033: 86, 2034: 100 };
+  const P = {
+    steel: { al: 85000, fuels: [['천연가스', 18500, '천 Nm³', 0.0394, 56.1], ['코크스', 9200, 't', 0.0282, 107], ['경유', 140, 'kL', 0.0352, 74.1]], proc: 6400, hin: 0, hout: 42000, el: 52000, elef: 0.4567,
+             pre: [['슬래브 (자가 생산)', 88200, 1.62, 0.11], ['합금철 (외부 구매)', 950, 1.9, 2.4]] },
+    alu:   { al: 24000, fuels: [['천연가스', 6200, '천 Nm³', 0.0394, 56.1], ['LPG', 310, 't', 0.0473, 63.1]], proc: 0, hin: 12000, hout: 0, el: 21500, elef: 0.4567,
+             pre: [['알루미늄 빌렛 (외부 구매)', 25100, 1.9, 6.8], ['재생 알루미늄 스크랩', 3200, 0.31, 0.25]] },
+    cement:{ al: 640000, fuels: [['유연탄', 72000, 't', 0.0258, 94.6], ['폐타이어 (화석분)', 9000, 't', 0.0311, 85]], proc: 335000, hin: 0, hout: 0, el: 61000, elef: 0.4567,
+             pre: [] },
+  };
+  let st;
+  const yrSel = $('#yr'); yrSel.innerHTML = Object.keys(PHASE).map(y => `<option ${y == 2027 ? 'selected' : ''}>${y}</option>`).join('');
+
+  function load(k) {
+    st = JSON.parse(JSON.stringify(P[k]));
+    $('#al').value = st.al; $('#proc').value = st.proc; $('#hin').value = st.hin; $('#hout').value = st.hout; $('#el').value = st.el; $('#elef').value = st.elef;
+    $('#incInd').checked = k === 'cement';
+    $('#fuels tbody').innerHTML = st.fuels.map((f, i) => `<tr><td>${esc(f[0])}</td><td class="r"><input class="in num" style="width:100px" type="number" min="0" data-f="${i}" data-c="1" value="${f[1]}"></td><td style="color:var(--sub)">${f[2]}</td>
+      <td class="r"><input class="in num" style="width:80px" type="number" step="any" data-f="${i}" data-c="3" value="${f[3]}"></td><td class="r"><input class="in num" style="width:70px" type="number" step="any" data-f="${i}" data-c="4" value="${f[4]}"></td></tr>`).join('');
+    $('#pre tbody').innerHTML = st.pre.map((p, i) => `<tr><td>${esc(p[0])}</td>${[1, 2, 3].map(c => `<td class="r"><input class="in num" style="width:${c === 1 ? 100 : 70}px" type="number" step="any" min="0" data-p="${i}" data-c="${c}" value="${p[c]}"></td>`).join('')}</tr>`).join('')
+      || '<tr><td colspan="4" style="color:var(--muted)">이 제품은 전구물질이 없습니다.</td></tr>';
+    update();
+  }
+
+  function update() {
+    const v = id => +$(id).value || 0;
+    const AL = v('#al');
+    const fuelEm = st.fuels.reduce((s, f) => s + f[1] * f[3] * f[4], 0);
+    const proc = v('#proc'), hNet = (v('#hin') - v('#hout')) * v('#hef');
+    const dir = Math.max(0, fuelEm + proc + hNet);
+    const ind = v('#el') * v('#elef');
+    const preD = st.pre.reduce((s, p) => s + p[1] * p[2], 0), preI = st.pre.reduce((s, p) => s + p[1] * p[3], 0);
+    const sDir = AL ? (dir + preD) / AL : 0, sInd = AL ? (ind + preI) / AL : 0;
+    $('#sDir').textContent = fmt(sDir, 3); $('#sInd').textContent = fmt(sInd, 3); $('#sTot').textContent = fmt(sDir + sInd, 3);
+    const per = x => AL ? x / AL : 0;
+    Lab.waterfall($('#wf'), [
+      { k: '연료 연소', v: per(fuelEm), c: '#fbbf24' }, { k: '공정배출', v: per(proc), c: '#f59e0b' }, { k: '열 순수입', v: per(hNet), c: hNet >= 0 ? '#fb923c' : '#34d399' },
+      { k: '전구(직접)', v: per(preD), c: '#fb7185' }, { k: '전력', v: per(ind), c: '#38bdf8' }, { k: '전구(간접)', v: per(preI), c: '#818cf8' },
+    ], '총 SEE');
+    $('#trace').innerHTML =
+`<em>AttrEm_dir</em> = 연료 ${fmt(fuelEm, 0)} + 공정 ${fmt(proc, 0)} + 열(수입−수출)×EF ${fmt(hNet, 0)} = <b>${fmt(dir, 0)} tCO₂</b>
+<em>AttrEm_ind</em> = 전력 ${fmt(v('#el'), 0)} MWh × ${v('#elef')} = <b>${fmt(ind, 0)} tCO₂</b>
+<em>SEE_dir</em> = (${fmt(dir, 0)} + Σ M·SEE ${fmt(preD, 0)}) ÷ AL ${fmt(AL, 0)} t = <b>${fmt(sDir, 4)}</b>
+<em>SEE_ind</em> = (${fmt(ind, 0)} + Σ M·SEE ${fmt(preI, 0)}) ÷ AL ${fmt(AL, 0)} t = <b>${fmt(sInd, 4)}</b>`;
+    // 비용
+    const q = v('#qty'), ets = v('#ets'), kp = v('#kp'), inc = $('#incInd').checked, yr = +yrSel.value;
+    $('#etsO').textContent = `€${ets}`; $('#kpO').textContent = `€${kp}`;
+    const cov = sDir + (inc ? sInd : 0);
+    const costOf = y => { const sh = PHASE[y] / 100, c = q * cov * sh; return { c, eur: c * Math.max(0, ets - kp) }; };
+    const now = costOf(yr);
+    $('#cost').innerHTML = `€${fmt(now.eur, 0)}<small>≈ ${fmt(now.eur * 1500 / 1e8, 1)}억 원</small>`;
+    $('#certs').textContent = `${fmt(now.c, 0)} 장`;
+    $('#share').textContent = `무상할당 차감 후 부담 비율 ${PHASE[yr]}% · 과금 대상 ${fmt(cov, 3)} tCO₂/t`;
+    const ys = Object.keys(PHASE);
+    Lab.stacked($('#proj'), ys, [{ k: '비용(€k)', c: '#fbbf24', vals: ys.map(y => costOf(y).eur / 1000) }], 160);
+  }
+
+  $('#prod').onchange = e => load(e.target.value);
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.f != null) st.fuels[t.dataset.f][t.dataset.c] = +t.value || 0;
+    if (t.dataset.p != null) st.pre[t.dataset.p][t.dataset.c] = +t.value || 0;
+    update();
+  });
+  document.addEventListener('change', e => { if (e.target.id === 'yr' || e.target.id === 'incInd') update(); });
+  load('steel');
+  </script>
+</body>
+</html>

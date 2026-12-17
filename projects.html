@@ -157,22 +157,36 @@
               </div></details>
             </div>
           </article>
-          <article class="card glass reveal" data-tags="automation">
-            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="32" cy="14" rx="18" ry="6"/><path d="M14 14v12c0 3.3 8 6 18 6s18-2.7 18-6V14"/><path d="M14 26v12c0 3.3 8 6 18 6s18-2.7 18-6V26"/><path d="M14 38v12c0 3.3 8 6 18 6s18-2.7 18-6V38" stroke-dasharray="3 3"/></svg><span class="no">05</span></div>
+          <article class="card glass reveal" data-tags="backend frontend">
+            <div class="thumb"><img src="assets/shots/demo-ocf.webp" alt="scope.lab 계산기 화면" loading="lazy" decoding="async" /><span class="no">05</span></div>
+            <div class="body">
+              <div class="tags"><span>Domain</span><span>Calculator</span></div>
+              <h3>OCF · CBAM · PCF 산정 로직 — 인터랙티브 계산기 3종</h3>
+              <p>실무에서 구현한 세 가지 산정(조직 · 수출 품목 · 제품)의 핵심 산식을, 회사 제품과 분리된 독자 UI와 가상 데이터로 다시 구현한 브라우저 계산기.</p>
+              <div class="actions"><a class="link-u" href="demos.html#demo-ocf">scope.lab →</a><a class="link-u" href="demos.html#demo-cbam-calc">border.ledger →</a><a class="link-u" href="demos.html#demo-pcf">footprint.studio →</a></div>
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>산식 분석 · 계산기 설계 및 구현</li></ul>
+                <h4>Highlights</h4><ul><li><strong>OCF</strong> — 사용량 × 순발열량 × 가스별 계수 × GWP(AR5/AR6), Scope 1·2·3 · 카테고리 매핑, 계절 프로파일로 월별 분해</li><li><strong>CBAM</strong> — EU 이행규칙 Annex III 구조의 귀속 직접·간접 배출, 열 수출입 보정, 전구물질 Σ M×SEE, 무상할당 폐지 일정을 반영한 인증서 비용</li><li><strong>PCF</strong> — 기능 단위 인벤토리, 공장 공통 전력의 질량·수량·경제적 가치 배분, 시스템 경계 전환, what-if 시나리오 비교</li><li>모든 결과 옆에 <strong>계산 과정(trace)</strong>을 보여 “왜 이 숫자인지”를 바로 확인</li></ul>
+                <h4>Stack</h4><div class="chips"><span>Vanilla JS</span><span>SVG Chart</span><span>GHG Protocol</span><span>EU CBAM</span><span>ISO 14067</span></div>
+              </div></details>
+            </div>
+          </article>
+          <article class="card glass reveal" data-tags="automation backend">
+            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="32" cy="14" rx="18" ry="6"/><path d="M14 14v12c0 3.3 8 6 18 6s18-2.7 18-6V14"/><path d="M14 26v12c0 3.3 8 6 18 6s18-2.7 18-6V26"/><path d="M14 38v12c0 3.3 8 6 18 6s18-2.7 18-6V38" stroke-dasharray="3 3"/></svg><span class="no">06</span></div>
             <div class="body">
               <div class="tags"><span>Automation</span><span>Database</span></div>
-              <h3>멀티 DB 스키마 동기화 & SQL 실행기</h3>
-              <p>다중 데이터베이스의 스키마 차이를 비교·식별하고, 검증된 스크립트를 일괄 실행해 환경 간 불일치를 줄이는 운영 유틸리티.</p>
+              <h3>멀티 테넌트 DB 스키마 동기화 · 신규 고객 DB 자동 구성</h3>
+              <p>같은 제품을 쓰는 고객사별 DB 수십 개의 스키마 편차를 기준 스키마와의 diff로 찾아 안전한 순서의 DDL로 맞추고, 신규 고객사 DB 세트를 한 번에 구성하는 .NET 콘솔 도구.</p>
               
               <details class="more"><summary>자세히 보기</summary><div class="inner">
-                <h4>Role</h4><ul><li>설계 및 구현</li></ul>
-                <h4>Highlights</h4><ul><li>여러 DB 간 스키마 차이를 비교해 <strong>동기화 대상을 자동 식별</strong></li><li>검증한 스크립트를 다수 DB에 일괄 적용해 반복 작업과 휴먼 에러를 감소</li></ul>
-                <h4>Stack</h4><div class="chips"><span>SQL</span><span>PostgreSQL</span><span>Oracle</span><span>MariaDB</span></div>
+                <h4>Role</h4><ul><li>설계 및 구현 (C# · 약 2,100줄)</li></ul>
+                <h4>Highlights</h4><ul><li>테이블·컬럼·PK·인덱스·CHECK·FK부터 함수·프로시저·뷰·트리거까지 <strong>스냅샷 diff → DDL 실행 계획</strong></li><li>FK 해제 → 테이블 옵션 → 생성 → 변경 → 전문 인덱스 → 삭제 → FK 복원 순서의 <strong>의존성 안전 정렬</strong></li><li>분석 → .sql 저장 → 확인 후 실행 → 재검증의 4단계, 위험 구문 직전 <strong>원복 스크립트 · 데이터 백업</strong>(이름 64자 초과 시 해시 명명)</li><li>신규 고객사 구성 시 구조는 전체 복제, 데이터는 운영 DB <strong>읽기 전용 COUNT · CHECKSUM 분석</strong>으로 추린 공통 테이블만 복사</li></ul>
+                <h4>Stack</h4><div class="chips"><span>C#</span><span>.NET 8</span><span>MySQL</span><span>MySqlConnector</span><span>DDL</span></div>
               </div></details>
             </div>
           </article>
           <article class="card glass reveal" data-tags="ai">
-            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="32" cy="32" r="8"/><circle cx="12" cy="16" r="4"/><circle cx="52" cy="16" r="4"/><circle cx="12" cy="48" r="4"/><circle cx="52" cy="48" r="4"/><path d="M15 19l11 8M49 19l-11 8M15 45l11-8M49 45l-11-8"/></svg><span class="no">06</span></div>
+            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="32" cy="32" r="8"/><circle cx="12" cy="16" r="4"/><circle cx="52" cy="16" r="4"/><circle cx="12" cy="48" r="4"/><circle cx="52" cy="48" r="4"/><path d="M15 19l11 8M49 19l-11 8M15 45l11-8M49 45l-11-8"/></svg><span class="no">07</span></div>
             <div class="body">
               <div class="tags"><span>AI</span><span>Local LLM</span></div>
               <h3>로컬 LLM 기반 항목 유사도 매칭</h3>
@@ -186,7 +200,35 @@
             </div>
           </article>
           <article class="card glass reveal" data-tags="ai">
-            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="8" y="12" width="48" height="40" rx="4"/><rect x="18" y="22" width="14" height="16" stroke-dasharray="3 2"/><rect x="36" y="28" width="12" height="12" stroke-dasharray="3 2"/><path d="M18 20h8M36 26h8"/></svg><span class="no">07</span></div>
+            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M22 58L28 6M42 58L36 6"/><path d="M32 10v6M32 24v6M32 38v6M32 52v4" stroke-dasharray="2 0"/><rect x="38" y="30" width="16" height="12" rx="3"/><circle cx="41" cy="44" r="2"/><circle cx="51" cy="44" r="2"/><rect x="36" y="27" width="20" height="18" stroke-dasharray="3 2"/><path d="M8 36h6M8 40h4" /></svg><span class="no">08</span></div>
+            <div class="body">
+              <div class="tags"><span>AI</span><span>Vision</span><span>Android</span></div>
+              <h3>블랙박스 교통법규 위반 탐지 · 신고 자료 생성기</h3>
+              <p>블랙박스 영상에서 위반 후보를 자동으로 찾아 앞뒤 2초 클립, 번호판 확대 사진, 신고 문안까지 만들어 주는 개인 프로젝트. PC · PWA · 안드로이드 앱에서 같은 엔진이 돕니다.</p>
+              
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>기획 · 설계 · 구현 (개인 프로젝트)</li></ul>
+                <h4>Highlights</h4><ul><li>YOLO11n + ByteTrack 차량 추적, <strong>실선·점선 · 백색·황색 차선 판별</strong>로 실선 · 중앙선 침범 탐지</li><li>야간 방향지시등 점멸과 전조/후미등 전환으로 <strong>방향지시등 미점등 차로 변경 · 불법 유턴</strong> 판정 — 야간 영상 5개 · 차량 274대에서 오탐 0</li><li>번호판 OCR(PaddleOCR → ONNX)은 최적 프레임 선택과 단계별 재시도로 8/8 프레임 인식</li><li>사진용 프레임 추출 <strong>4.5배</strong>(10.5s → 2.3s), 밝기 계산 <strong>13배</strong>(6.6ms → 0.5ms) 가속</li><li>Chaquopy로 Python 엔진을 <strong>안드로이드 앱에 그대로 탑재</strong>, MediaCodec · Media3로 클립 생성</li><li>pytest 약 2,100 케이스(파라미터화 포함), 라벨링 도구와 재현율 · 정밀도 평가 스크립트</li></ul>
+                <h4>Stack</h4><div class="chips"><span>Python</span><span>YOLO11</span><span>ByteTrack</span><span>OpenCV</span><span>PaddleOCR · ONNX</span><span>Kotlin</span><span>Chaquopy</span><span>PWA</span><span>pytest</span></div>
+              </div></details>
+            </div>
+          </article>
+          <article class="card glass reveal" data-tags="frontend backend">
+            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 24l4-12h36l4 12"/><path d="M10 24c0 4 4 6 7 6s7-2 7-6c0 4 4 6 8 6s8-2 8-6c0 4 4 6 7 6s7-2 7-6"/><path d="M14 30v24h36V30"/><rect x="20" y="38" width="10" height="16"/><rect x="36" y="38" width="10" height="8" stroke-dasharray="3 2"/></svg><span class="no">09</span></div>
+            <div class="body">
+              <div class="tags"><span>Full-Stack</span><span>Commerce</span></div>
+              <h3>shop-base — 소상공인 쇼핑몰 템플릿 & 페이지 빌더</h3>
+              <p>코드 한 벌로 업종별 쇼핑몰을 띄우고, 운영자가 관리자 페이지 빌더로 직접 화면을 바꾸는 Next.js 풀스택 커머스 템플릿.</p>
+              
+              <details class="more"><summary>자세히 보기</summary><div class="inner">
+                <h4>Role</h4><ul><li>기획 · 설계 · 구현 (개인 프로젝트)</li></ul>
+                <h4>Highlights</h4><ul><li>상품 · 장바구니(비회원 → 로그인 병합) · 주문 · 취소/반품 · 리뷰, <strong>상태 머신 기반 주문 · 배송</strong> 일괄 처리</li><li><strong>드래그 앤 드롭 페이지 빌더</strong> — zod로 검증하는 JSON 섹션, PC/모바일 개별 노출, 예약 발행 · 미리보기 · 버전 롤백</li><li>행동 기반 관심사 + 유사 상품 + 함께 본/산 상품을 섞은 <strong>하이브리드 추천</strong>(6시간 배치)</li><li>서버 측 가격 재계산, 조건부 재고 차감, IDOR 검사, nonce CSP, 로그인 시도 잠금, 개인정보 <strong>AES-256-GCM</strong> 암호화</li><li>개인정보보호법 · 전자상거래법 대응 — 동의 분리, 보관 기한 경과 시 자동 파기</li><li>패션 · 뷰티 · 의원 · 베이커리 · 펫 <strong>5개 업종 프리셋</strong>, Prisma 22개 모델 · 27개 화면</li></ul>
+                <h4>Stack</h4><div class="chips"><span>Next.js 16</span><span>React 19</span><span>TypeScript</span><span>Prisma</span><span>SQLite</span><span>Tailwind 4</span><span>zod</span></div>
+              </div></details>
+            </div>
+          </article>
+          <article class="card glass reveal" data-tags="ai">
+            <div class="thumb glyph"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="8" y="12" width="48" height="40" rx="4"/><rect x="18" y="22" width="14" height="16" stroke-dasharray="3 2"/><rect x="36" y="28" width="12" height="12" stroke-dasharray="3 2"/><path d="M18 20h8M36 26h8"/></svg><span class="no">10</span></div>
             <div class="body">
               <div class="tags"><span>AI</span><span>Vision</span></div>
               <h3>YOLO 객체 검출 · 추적</h3>
