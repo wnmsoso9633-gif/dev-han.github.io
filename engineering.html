@@ -59,28 +59,16 @@
           <div class="no" aria-hidden="true">02</div>
           <div>
             <span class="tagline">CARBONHUB</span>
-            <h3>기존 시스템과의 동등성 검증 — 읽기 전용 하네스</h3>
-            <div class="cols">
-              <div><h4>Problem</h4><p>새 플랫폼의 결과가 기존 OCF·CBAM·PCF 프로그램과 같은지 증명해야 했지만, 기존 배분 SQL이 C# 코드 곳곳에 흩어져 있어 재구현으로는 비교할 수 없었습니다.</p></div>
-              <div><h4>Approach</h4><p>기존 시스템의 <strong>산정 코드를 그대로 실행</strong>했습니다 — OCF는 산식 SQL을 원 DB에서, CBAM은 DLL의 계산기를 직접 호출. 모든 연결을 <strong>READ ONLY 세션</strong>으로 열고 쓰기 메서드는 예외로 차단(시도 0건 기록).</p></div>
-              <div><h4>Outcome</h4><p>PCF <strong>108/108</strong>, OCF 96/100, CBAM 117/152 일치(수치 차이 0건). 나머지는 기존 시스템의 단위·열량계수 기준 불일치, CO 합산 등 <strong>결함 목록</strong>으로 분류해 보고했습니다.</p></div>
-            </div>
-          </div>
-        </article>
-        <article class="essay glass reveal">
-          <div class="no" aria-hidden="true">03</div>
-          <div>
-            <span class="tagline">CARBONHUB</span>
             <h3>재현 가능한 산정 — 스냅샷, 해시, 정밀도</h3>
             <div class="cols">
-              <div><h4>Problem</h4><p>같은 데이터로 다시 산정했는데 결과가 달라지면 신뢰가 무너집니다. 기존 시스템과도 1e-8 단위 차이가 났습니다(결과 저장 정밀도 8자리 vs 10자리).</p></div>
+              <div><h4>Problem</h4><p>같은 데이터로 다시 산정했는데 결과가 달라지면 신뢰가 무너집니다. 같은 입력으로 다시 산정해도 소수점 끝자리(1e-8)가 흔들렸습니다 — 결과 저장 정밀도가 부족했습니다.</p></div>
               <div><h4>Approach</h4><p>실행마다 입력·계수·규칙을 <strong>JSONB 스냅샷 + SHA-256 해시</strong>로 저장하고, 확정 후 원자료는 잠급니다. 엔진은 DB·프레임워크 무의존 순수 함수로 두고, 결과·입력 numeric(30,12)·계수 (38,20)로 확장했습니다.</p></div>
               <div><h4>Outcome</h4><p>“왜 이 값인지”를 화면에서 줄 단위 trace로 설명할 수 있게 됐고, 시뮬레이션은 공식 이력과 분리된 채 같은 스냅샷 위에서 재계산됩니다.</p></div>
             </div>
           </div>
         </article>
         <article class="essay glass reveal">
-          <div class="no" aria-hidden="true">04</div>
+          <div class="no" aria-hidden="true">03</div>
           <div>
             <span class="tagline">CARBONHUB</span>
             <h3>감사 로그 61만 건에서 화면 시간 초과</h3>
@@ -92,7 +80,7 @@
           </div>
         </article>
         <article class="essay glass reveal">
-          <div class="no" aria-hidden="true">05</div>
+          <div class="no" aria-hidden="true">04</div>
           <div>
             <span class="tagline">WORK</span>
             <h3>정적·동적 두 모드를 하나의 쿼리로 운영하기</h3>
@@ -104,7 +92,7 @@
           </div>
         </article>
         <article class="essay glass reveal">
-          <div class="no" aria-hidden="true">06</div>
+          <div class="no" aria-hidden="true">05</div>
           <div>
             <span class="tagline">WORK</span>
             <h3>키가 서로 다른 두 테이블 동기화하기</h3>
@@ -116,7 +104,7 @@
           </div>
         </article>
         <article class="essay glass reveal">
-          <div class="no" aria-hidden="true">07</div>
+          <div class="no" aria-hidden="true">06</div>
           <div>
             <span class="tagline">WORK</span>
             <h3>대규모 재계산의 격리와 범위 일치</h3>
@@ -128,7 +116,7 @@
           </div>
         </article>
         <article class="essay glass reveal">
-          <div class="no" aria-hidden="true">08</div>
+          <div class="no" aria-hidden="true">07</div>
           <div>
             <span class="tagline">WORK</span>
             <h3>수십 개 고객 DB의 스키마를 한 번에 맞추기</h3>
@@ -140,7 +128,7 @@
           </div>
         </article>
         <article class="essay glass reveal">
-          <div class="no" aria-hidden="true">09</div>
+          <div class="no" aria-hidden="true">08</div>
           <div>
             <span class="tagline">PERSONAL</span>
             <h3>보이지 않는 방향지시등을 어떻게 판정할까</h3>
@@ -152,7 +140,7 @@
           </div>
         </article>
         <article class="essay glass reveal">
-          <div class="no" aria-hidden="true">10</div>
+          <div class="no" aria-hidden="true">09</div>
           <div>
             <span class="tagline">PERSONAL</span>
             <h3>작은 로컬 LLM이 지어내지 않게 — 검색 단계에서 먼저 막기</h3>
@@ -164,7 +152,7 @@
           </div>
         </article>
         <article class="essay glass reveal">
-          <div class="no" aria-hidden="true">11</div>
+          <div class="no" aria-hidden="true">10</div>
           <div>
             <span class="tagline">PERSONAL</span>
             <h3>돈과 재고가 걸린 요청은 클라이언트를 믿지 않는다</h3>
